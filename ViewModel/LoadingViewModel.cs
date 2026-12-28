@@ -29,10 +29,7 @@ namespace Vulnerator.ViewModel
         {
             try
             {
-                
                 Messenger.Default.Register<string>(this, MessengerToken.LoadingTextUpdated, SetLoadingActionText);
-                LogWriter.LogStatusUpdate("'InstantiateNewDatabase' Messenger registered.");
-                LogWriter.LogStatusUpdate("'MainViewModel' successfully initialized.");
             }
             catch (Exception exception)
             {

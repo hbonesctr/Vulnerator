@@ -162,6 +162,10 @@ or tick several and use **Launch Selected Reports** to save them all to one fold
 Before each export you can accept or change the **marking**; it is printed in the header and footer of every sheet and
 stored in the file properties (for the PDF, at the top and bottom of every page). Turn the question off in Settings if you always use the same marking.
 
+## Theme
+Pick a base theme (**Dark**, **Light**, **Black and White** or **PowerShell**) and an accent color on the **Theme** page.
+The change applies right away and is kept for the next start.
+
 ## Add-ons
 Add-ons are optional extensions (for example dashboards or integrations). To install one,
 put its files in the **Add-ons** folder next to Vulnerator.exe (the main file ends in `.AddOn.dll`) and restart
