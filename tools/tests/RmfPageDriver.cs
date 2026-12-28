@@ -62,13 +62,13 @@ public static partial class MergeHardwareDriver
         Get<object>(() => { Bound<TextBox>("NewContactEmail").Text = "pat@example.test"; return null; });
         ClickInView(() => Buttons(host, "Add Contact").First());
         Get<object>(() => { ComboBox pm = Bound<ComboBox>("Package.Team[0].Contact"); pm.SelectedItem = pm.Items.OfType<RmfContact>().First(c => c.ContactEmail == "pat@example.test"); return null; });
-        Check(Get(() => Named<TextBlock>("nssDetermination").Text).Contains("Not a National Security System"), "the page starts as not an NSS");
+        Check(Get(() => OnPage<TextBlock>("nssDetermination").Text).Contains("Not a National Security System"), "the page starts as not an NSS");
         ClickInView(() => Bound<CheckBox>("Package.InvolvesWeaponsSystem"));
-        Check(Get(() => Named<TextBlock>("nssDetermination").Text).EndsWith(": National Security System", StringComparison.Ordinal), "ticking a criterion makes it an NSS");
+        Check(Get(() => OnPage<TextBlock>("nssDetermination").Text).EndsWith(": National Security System", StringComparison.Ordinal), "ticking a criterion makes it an NSS");
         AddRow("InformationTypes", "informationTypesGrid");
         TypeInRow("informationTypesGrid", "C351");
         TypeInRow("informationTypesGrid", "DEVELOPMENT", 1);
-        DataGrid types = Get(() => Named<DataGrid>("informationTypesGrid"));
+        DataGrid types = Get(() => OnPage<DataGrid>("informationTypesGrid"));
         Check(!Get(() => Rmf().Package.PicksOverallByHand), "with an information type, the overall category is calculated");
         List<ComboBox> levels = Get(() => Find<ComboBox>(types).Where(c => c.IsVisible).ToList());
         Check(levels.Count >= 9, "the impact levels of the information type are shown (" + levels.Count + ")");
@@ -91,7 +91,7 @@ public static partial class MergeHardwareDriver
         OpenRmfPanel("controlsFilterExpander");
         OpenRmfPanel("controlsBulkExpander");
         Pick(FilterPanel(), "In Control Set", "No");
-        DataGrid controls = Get(() => Named<DataGrid>("controlsGrid"));
+        DataGrid controls = Get(() => OnPage<DataGrid>("controlsGrid"));
         ControlRow single = Get(() => (ControlRow)controls.Items[0]);
         ClickInView(() => Find<CheckBox>(controls.ItemContainerGenerator.ContainerFromIndex(0)).Skip(1).First());
         Check(Get(() => single.IsSelected && !single.IsChecked), "the In Control Set check box adds one control (" + single.Name + ")");
@@ -108,7 +108,7 @@ public static partial class MergeHardwareDriver
         Check(Get(() => Rmf().Package.Controls.Count(c => c.ImplementationStatus == "Implemented")) == family, "Bulk Process changes the ticked controls");
 
         Step("Implement");
-        DataGrid tests = Get(() => Named<DataGrid>("assetTestsGrid"));
+        DataGrid tests = Get(() => OnPage<DataGrid>("assetTestsGrid"));
         Check(Get(() => tests.Items.Count) > 0, "the system's assets are listed for testing (" + Get(() => tests.Items.Count) + ")");
         ClickInView(() => Find<CheckBox>(tests.ItemContainerGenerator.ContainerFromIndex(0)).Skip(1).First());
         Check(Get(() => ((AssetTestRow)tests.Items[0]).IsCompleted), "the Completed check box reaches the row");
@@ -117,19 +117,19 @@ public static partial class MergeHardwareDriver
         TypeIn("Package.Scope", "ALL");
         Shot("rmf-assess");
         Step("Authorize");
-        string summary = Get(() => Named<TextBlock>("packageSummary").Text);
+        string summary = Get(() => OnPage<TextBlock>("packageSummary").Text);
         Check(summary.Contains("High / Moderate / Low") && summary.Contains("Controls in the control set: " + (baseline + 1)), "Authorize sums the package up (" + summary.Replace(Environment.NewLine, "; ") + ")");
         Shot("rmf-authorize");
         Step("Monitor");
-        Check(Get(() => Named<DataGrid>("monitorGrid").Items.Count) == baseline + 1, "Monitor lists the controls in the control set (" + Get(() => Named<DataGrid>("monitorGrid").Items.Count) + ")");
+        Check(Get(() => OnPage<DataGrid>("monitorGrid").Items.Count) == baseline + 1, "Monitor lists the controls in the control set (" + Get(() => OnPage<DataGrid>("monitorGrid").Items.Count) + ")");
         Shot("rmf-monitor");
 
         // Save, and what the database holds.
         Check(Count("SELECT COUNT(*) FROM GroupsNIST_Controls") == 0, "nothing is stored before Save");
         Click(Get(() => (FrameworkElement)Buttons(host, "Save").First()));
-        for (int i = 0; i < 100 && !Get(() => Named<TextBlock>("rmfStatus").Text ?? string.Empty).StartsWith("Saved", StringComparison.Ordinal); i++) Thread.Sleep(100);
+        for (int i = 0; i < 100 && !Get(() => OnPage<TextBlock>("rmfStatus").Text ?? string.Empty).StartsWith("Saved", StringComparison.Ordinal); i++) Thread.Sleep(100);
         CloseMessage("Saving the RMF page");
-        Check(Get(() => Named<TextBlock>("rmfStatus").Text ?? string.Empty).StartsWith("Saved", StringComparison.Ordinal), "Save says so (" + Get(() => Named<TextBlock>("rmfStatus").Text) + ")");
+        Check(Get(() => OnPage<TextBlock>("rmfStatus").Text ?? string.Empty).StartsWith("Saved", StringComparison.Ordinal), "Save says so (" + Get(() => OnPage<TextBlock>("rmfStatus").Text) + ")");
         Check(Count("SELECT COUNT(*) FROM GroupsNIST_Controls WHERE Group_ID = " + id + " AND IsSelected = 'True'") == baseline + 1, "the control set is stored");
         Check(Count("SELECT COUNT(*) FROM GroupsContactsTitles L JOIN Contacts C ON C.Contact_ID = L.Contact_ID JOIN Titles T ON T.Title_ID = L.Title_ID WHERE L.Group_ID = " + id +
             " AND C.ContactEmail = 'pat@example.test' AND T.TitleName = 'Program Manager'") == 1, "the program manager is stored");
@@ -140,7 +140,7 @@ public static partial class MergeHardwareDriver
         PickAccreditation(1);
         question = Answer(2);
         Check(question != null && question.Contains("Save the changes to 'AAA system'?"), "leaving with unsaved changes asks first (" + question + ")");
-        Check(Get(() => Bound<TextBox>("Package.GroupName").Text + "|" + Named<ComboBox>("accreditationComboBox").SelectedItem) == "AAA system|AAA system", "Cancel stays with the accreditation");
+        Check(Get(() => Bound<TextBox>("Package.GroupName").Text + "|" + OnPage<ComboBox>("accreditationComboBox").SelectedItem) == "AAA system|AAA system", "Cancel stays with the accreditation");
         PickAccreditation(1);
         Answer(7);
         Thread.Sleep(1500);
@@ -154,14 +154,14 @@ public static partial class MergeHardwareDriver
 
         // A new page, as after a restart.
         Show(() => new Vulnerator.View.UI.RmfView(), null);
-        if (Get(() => Named<ComboBox>("accreditationComboBox").SelectedItem) == null) PickAccreditation(1);
+        if (Get(() => OnPage<ComboBox>("accreditationComboBox").SelectedItem) == null) PickAccreditation(1);
         Step("Categorize");
         Check((Get(() => Convert.ToString(Bound<ComboBox>("Package.Team[0].Contact").SelectedItem)) ?? "").ToUpperInvariant().Contains("EXAMPLE"), "the program manager is shown again");
-        Check(Get(() => Named<TextBlock>("nssDetermination").Text).EndsWith(": National Security System", StringComparison.Ordinal) &&
+        Check(Get(() => OnPage<TextBlock>("nssDetermination").Text).EndsWith(": National Security System", StringComparison.Ordinal) &&
             Get(() => Convert.ToString(Bound<ComboBox>("Package.OverallConfidentiality").SelectedItem)) == "High", "the determination and the category are shown again");
 
         // Remove a row, save, and check that the page alone did not ask for anything else.
-        types = Get(() => Named<DataGrid>("informationTypesGrid"));
+        types = Get(() => OnPage<DataGrid>("informationTypesGrid"));
         ClickInView(() => Cells(types, 0).Skip(1).First());
         ClickInView(() => Find<Button>(host).First(b => b.IsVisible && (b.Content as string) == "Remove Selected" && b.CommandParameter is InformationTypeRow));
         Check(Get(() => types.Items.Count) == 0 && Get(() => Rmf().Package.PicksOverallByHand), "Remove Selected takes the information type out");
@@ -190,7 +190,7 @@ public static partial class MergeHardwareDriver
     private static RmfViewModel Rmf()
     { return (RmfViewModel)((FrameworkElement)host.Content).DataContext; }
 
-    private static T Named<T>(string name) where T : FrameworkElement
+    private static T OnPage<T>(string name) where T : FrameworkElement
     { return (T)((FrameworkElement)host.Content).FindName(name); }
 
     /// <summary>The visible control whose value is bound to this path.</summary>
@@ -206,7 +206,7 @@ public static partial class MergeHardwareDriver
     private static void PickAccreditation(int move)
     {
         step = "picking an accreditation";
-        Click(Get(() => (FrameworkElement)Named<ComboBox>("accreditationComboBox")));
+        Click(Get(() => (FrameworkElement)OnPage<ComboBox>("accreditationComboBox")));
         for (int i = 0; i < Math.Abs(move); i++) Press((byte)(move > 0 ? 0x28 : 0x26));
         Press(0x0D);
         Thread.Sleep(1500);
@@ -215,7 +215,7 @@ public static partial class MergeHardwareDriver
     private static void Step(string header)
     {
         step = "opening the step " + (header ?? "System Overview");
-        TabItem tab = Get(() => Named<TabControl>("stepsTabControl").Items.OfType<TabItem>().First(t => header == null ? !(t.Header is string) : (t.Header as string) == header));
+        TabItem tab = Get(() => OnPage<TabControl>("stepsTabControl").Items.OfType<TabItem>().First(t => header == null ? !(t.Header is string) : (t.Header as string) == header));
         if (header == null) Get<object>(() => { tab.IsSelected = true; return null; });
         else Click(tab);
         Thread.Sleep(1200);
@@ -223,7 +223,7 @@ public static partial class MergeHardwareDriver
     }
 
     private static void OpenRmfPanel(string name)
-    { Click(Get(() => (FrameworkElement)Find<ToggleButton>(Named<Expander>(name)).First())); }
+    { Click(Get(() => (FrameworkElement)Find<ToggleButton>(OnPage<Expander>(name)).First())); }
 
     private static void ClickInView(Func<FrameworkElement> find)
     {
@@ -244,7 +244,7 @@ public static partial class MergeHardwareDriver
     {
         step = "adding to " + list;
         ClickInView(() => Buttons(host, "Add").First(b => (b.CommandParameter as string) == list));
-        Get<object>(() => { Named<DataGrid>(grid).UpdateLayout(); return null; });
+        Get<object>(() => { OnPage<DataGrid>(grid).UpdateLayout(); return null; });
         Thread.Sleep(400);
     }
 
@@ -254,7 +254,7 @@ public static partial class MergeHardwareDriver
     /// <summary>Types in a text column of the first row.</summary>
     private static void TypeInRow(string name, string text, int column = 0)
     {
-        DataGrid grid = Get(() => Named<DataGrid>(name));
+        DataGrid grid = Get(() => OnPage<DataGrid>(name));
         ClickInView(() => Cells(grid, 0).Where(c => c.Column is DataGridTextColumn && ItemsControl.ItemsControlFromItemContainer(DataGridRow.GetRowContainingElement(c)) == grid).ElementAt(column));
         Press(0x71);
         Type(text);

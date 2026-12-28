@@ -37,5 +37,6 @@ Vulnerator embeds its control and CCI reference data from `Resources/RawData`. T
 ## Known limits
 
 - **Baseline flags** are CNSSI 1253 baselines without overlays. Overlays (privacy, classified, CDS and so on) are not applied.
-- **DoD guidance and assessment procedure text** exists only for CCIs that were in the Rev 4 data (2,266 of 3,847 pairs). CCIs added for Rev 5 have empty guidance.
+- **DoD guidance and assessment procedure text** exists only for CCIs that were in the Rev 4 data (2,266 of 3,847 pairs). No public release of the DoD text for the other 1,581 pairs was found (searched 2026-12-28). Those pairs have empty implementation guidance, and their assessment procedure text is the NIST SP 800-53A Rev 5 assessment objectives of the control item they cite, starting with "NIST SP 800-53A Rev 5 assessment objectives for ... (NIST text, not DoD guidance)". One item can have several CCIs, which then carry the same objectives.
+- Users with the DoD text can import it in Settings > Assessment Procedures (columns "CCI" and "Implementation Guidance" and / or "Assessment Procedures").
 - **Deprecated CCIs** (91 in the 2026-07-14 list) are loaded with their definitions but get no control mapping.

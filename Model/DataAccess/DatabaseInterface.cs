@@ -92,7 +92,8 @@ namespace Vulnerator.Model.DataAccess
                         deleteVulnsCommand.Parameters.Add(new SQLiteParameter("Vulnerability_ID"));
                         string[] statements =
                         {
-                            "Delete.VulnerabilityCCI_MappingByVulnerability.dml", "Delete.VulnerabilitySourceMappingByVulnerability.dml",
+                            "Delete.VulnerabilityCCI_MappingByVulnerability.dml", "Delete.VulnerabilityCciApprovalByVulnerability.dml",
+                            "Delete.VulnerabilitySourceMappingByVulnerability.dml",
                             "Delete.Vulnerability.dml"
                         };
                         while (sqliteDataReader.Read())

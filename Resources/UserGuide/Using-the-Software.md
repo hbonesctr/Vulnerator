@@ -75,8 +75,12 @@ Notes:
 
 * **Findings** - every finding with its host, status, raw / residual risk and mitigation; filter, edit and approve here.
 * **Group Mitigations** - mitigations shared by every finding of a vulnerability within a group.
-* **CCI Mapping** - the CCIs and NIST SP 800-53 Rev 5 controls (with DoD assessment procedures) mapped to each
-  vulnerability; adjust the mapping when needed.
+* **CCI Mapping** - the CCIs and NIST SP 800-53 Rev 5 controls mapped to each vulnerability. Select a vulnerability and
+  open **Update CCI Mapping** to tick or untick CCIs, or tick several vulnerabilities and use **Bulk Process CCI
+  Mappings** to add CCIs to all of them. Changes are saved as you tick. **Approved** records you (your Windows user
+  name) as the **Approver** of the mapping as it is now; when the mapping changes, here or by an import, it needs a new
+  approval. Importing the same STIG or checklist again brings back a CCI you removed.
+  Procedures that start with "NIST SP 800-53A Rev 5" are NIST's, shown for CCIs that come without DoD text.
 
 ## Configuration Management
 

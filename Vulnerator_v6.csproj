@@ -383,6 +383,7 @@
     <Compile Include="Model\Rmf\RmfChoices.cs" />
     <Compile Include="Model\Rmf\RmfPackage.cs" />
     <Compile Include="Model\Rmf\RmfRows.cs" />
+    <Compile Include="Model\DataAccess\CciMappingEditor.cs" />
     <Compile Include="Model\Entity\ITickable.cs" />
     <Compile Include="Model\DataAccess\DatabaseBuilder.cs" />
     <Compile Include="Model\DataAccess\DatabaseContext.cs" />
@@ -942,7 +943,11 @@
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\Hardware.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\EmassHardwareList.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\NistControlsCcisFromEmassAssessmentProcedures.dml" />
+    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\NistControlsCcisFromCciImplementationGuidance.dml" />
+    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\VulnerabilityCciApprovalByVulnerability.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\EmassAssessmentProcedures.ddl" />
+    <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\CciImplementationGuidance.ddl" />
+    <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\VulnerabilityCciApprovals.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\StigLibraryImports.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\AcasRiskFactors.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\StigSubmissions.ddl" />

@@ -1,0 +1,9 @@
+UPDATE NIST_ControlsCCIs
+SET ImplementationGuidance = (SELECT G.ImplementationGuidance
+                              FROM CciImplementationGuidance G
+                                       JOIN CCIs C ON C.CCI_Number = G.CCI_Number
+                              WHERE C.CCI_ID = NIST_ControlsCCIs.CCI_ID)
+WHERE EXISTS (SELECT 1
+              FROM CciImplementationGuidance G
+                       JOIN CCIs C ON C.CCI_Number = G.CCI_Number
+              WHERE C.CCI_ID = NIST_ControlsCCIs.CCI_ID);

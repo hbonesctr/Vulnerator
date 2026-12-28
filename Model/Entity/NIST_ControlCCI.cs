@@ -37,5 +37,14 @@ namespace Vulnerator.Model.Entity
         [Required]
         [StringLength(1000)]
         public string AssessmentProcedureText { get; set; }
+
+        [NotMapped]
+        public bool IsChecked { get; set; }
+
+        /// <summary>The DoD guidance, or a note when none is published for this CCI.</summary>
+        [NotMapped]
+        public string ImplementationGuidanceOrNote => string.IsNullOrWhiteSpace(ImplementationGuidance)
+            ? "No DoD implementation guidance is included for this CCI. If you have it, import it in Settings > Assessment Procedures."
+            : ImplementationGuidance;
     }
 }

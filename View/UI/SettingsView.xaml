@@ -302,7 +302,7 @@
                                 HorizontalAlignment="Left"
                                 Command="{Binding ImportEmassAssessmentProceduresCommand}"
                                 Content="Import assessment procedures..."
-                                ToolTip="Load AP acronyms and assessment procedures by CCI from an eMASS IG/AP export or any .xlsx / .csv with CCI and AP columns; stays on this machine" />
+                                ToolTip="Load AP acronyms, assessment procedures and implementation guidance by CCI from an eMASS IG/AP export or any .xlsx / .csv with a CCI column and AP or Implementation Guidance columns; stays on this machine" />
                         <!--<Label Grid.Column="0" Style="{StaticResource SecondLevelHeaderStyle}">
                         <TextBlock Text="Build Ansible Tower Report Files" TextTrimming="CharacterEllipsis" />
                     </Label>
