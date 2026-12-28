@@ -431,6 +431,18 @@ try {
     $tsvResult = [Vulnerator.Model.BusinessLogic.EmassAssessmentProcedureImporter]::Import($tsv)
     $ap366 = [string](Get-Scalar $ap366Sql)
     Assert-That ($tsvResult.StartsWith('Imported assessment procedures for 1 CCI(s)') -and $ap366 -eq 'CM-06.TSV') ('tab-delimited file with only CCI and AP columns imports (got "' + $tsvResult + '" / "' + $ap366 + '")')
+    # Implementation guidance: CCI-000057 has no DoD text of its own, only labeled NIST objectives.
+    $guidanceSql = "SELECT NCCI.ImplementationGuidance || '|' || NCCI.AssessmentProcedureText FROM NIST_ControlsCCIs NCCI JOIN CCIs C ON NCCI.CCI_ID = C.CCI_ID WHERE C.CCI_Number = '000057'"
+    $text = [string](Get-Scalar $guidanceSql)
+    Assert-That ($text.StartsWith('|') -and $text.Contains('NIST text, not DoD guidance')) ('a CCI without DoD text carries labeled NIST objectives and no guidance (got "' + $text.Substring(0, [Math]::Min(80, $text.Length)) + '")')
+    $guidanceFile = Join-Path $workDir 'guidance.csv'
+    [System.IO.File]::WriteAllText($guidanceFile, "CCI,Implementation Guidance`r`nCCI-000057,Synthetic guidance`r`n")
+    $guidanceResult = [Vulnerator.Model.BusinessLogic.EmassAssessmentProcedureImporter]::Import($guidanceFile)
+    Assert-That ($guidanceResult.StartsWith('Imported implementation guidance for 1 CCI(s); 1 CCI-to-control')) ('a file with only guidance imports (got "' + $guidanceResult + '")')
+    [void](Invoke-Sql 'PRAGMA user_version = 0')
+    [void](New-Object Vulnerator.Model.DataAccess.DatabaseBuilder)
+    $text = [string](Get-Scalar $guidanceSql)
+    Assert-That ($text.StartsWith('Synthetic guidance|') -and [string](Get-Scalar $ap366Sql) -eq 'CM-06.TSV') ('imported guidance survives a reference data reload and leaves the imported procedures alone (got "' + $text.Substring(0, [Math]::Min(80, $text.Length)) + '")')
     $noCci = Join-Path $workDir 'no-cci.csv'
     [System.IO.File]::WriteAllText($noCci, "Control,Title`r`nAC-01,Policy`r`n")
     $noCciResult = [Vulnerator.Model.BusinessLogic.EmassAssessmentProcedureImporter]::Import($noCci)

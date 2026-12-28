@@ -9,7 +9,9 @@ Inputs (all public, authoritative sources):
                NIST OSCAL SP 800-53B resolved baseline catalogs (LOW / MODERATE / HIGH)
   --rev4-cci-mapping
                The previous Rev 4 NIST_800-53_CCI_Mapping.xml; DoD implementation guidance and
-               assessment procedure text is carried forward per CCI where a CCI already had it
+               assessment procedure text is carried forward per CCI where a CCI already had it; the
+               other CCIs get the NIST SP 800-53A Rev 5 assessment objectives (from --catalog) of the
+               control item they cite, labeled as NIST text, and no implementation guidance
   --rev4-frequency
                The previous Rev 4 monitoring-frequency file; carried forward for controls that
                still exist in Rev 5
@@ -106,6 +108,47 @@ def find_part(control, name):
     return None
 
 
+NIST_LABEL = "NIST SP 800-53A Rev 5 assessment objectives for {} (NIST text, not DoD guidance):"
+
+
+def statement_id(index):
+    """'AC-1 a 1 (b)' -> 'ac-1_smt.a.1.b'; 'IA-13 (03) (c)' -> 'ia-13.3_smt.c'."""
+    m = INDEX_RE.match(index)
+    control = f"{m.group(1).lower()}-{int(m.group(2))}" + (f".{int(m.group(3))}" if m.group(3) else "")
+    return ".".join([f"{control}_smt"] + re.findall(r"[a-z0-9]+", index[m.end():].lower()))
+
+
+def nist_objectives(control, params):
+    """[(IDs of the statement items an objective assesses, objective text)] in document order."""
+    found = []
+
+    def walk(part):
+        prose = render_prose(part.get("prose", ""), params).strip()
+        if prose:
+            targets = {link["href"].lstrip("#") for link in part.get("links", []) if link.get("rel") == "assessment-for"}
+            found.append((targets, f"{label_of(part)} {prose}"))
+        for child in part.get("parts", []):
+            walk(child)
+
+    for part in control.get("parts", []):
+        if part.get("name") == "assessment-objective":
+            walk(part)
+    return found
+
+
+def nist_procedure(index, objectives):
+    """The objectives of the cited control item and the items under it; of the nearest item above it when it has none."""
+    item = statement_id(index)
+    while True:
+        lines = [text for targets, text in objectives if any(t == item or t.startswith(item + ".") for t in targets)]
+        if lines or not item.partition("_smt")[2]:
+            break
+        item = item.rpartition(".")[0]
+    if not lines:
+        lines = [text for _, text in objectives]
+    return "\n\n\t\t\t".join([NIST_LABEL.format(index)] + lines) if lines else ""
+
+
 def baseline_ids(path):
     with open(path, encoding="utf-8") as f:
         catalog = json.load(f)["catalog"]
@@ -178,7 +221,10 @@ def main():
     catalog_version = catalog["metadata"].get("version", "")
     low, moderate, high = baseline_ids(args.low), baseline_ids(args.moderate), baseline_ids(args.high)
 
+    # Catalog-wide: an enhancement can use a parameter of its base control (IA-13).
+    params = {p["id"]: p for control in walk_controls(catalog) for p in control.get("params", [])}
     controls = {}
+    objectives = {}
     cnss_hits = [0]
     out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
            f'<!-- NIST SP 800-53 Rev 5 (OSCAL catalog {escape(catalog_version)}); '
@@ -190,7 +236,6 @@ def main():
         key = control_key(control["id"])
         if not key:
             continue
-        params = {p["id"]: p for p in control.get("params", [])}
         statement = find_part(control, "statement")
         text = "\n".join(render_part(statement, params)) if statement else ""
         guidance = find_part(control, "guidance")
@@ -200,6 +245,7 @@ def main():
             parent = controls.get((key[0], key[1], 0), {}).get("title", "")
             title = f"{parent} | {title}" if parent else title
         controls[key] = {"title": title}
+        objectives[key] = nist_objectives(control, params)
         cid = control["id"]
         flag = {"high": cid in low or cid in moderate or cid in high,
                 "moderate": cid in low or cid in moderate,
@@ -225,15 +271,19 @@ def main():
     cci_version, pairs, skipped = cci_rev5_pairs(args.cci)
     guidance = rev4_guidance(args.rev4_cci_mapping)
     missing = [p for p in pairs if (p[0], p[1], p[2]) not in controls]
-    carried = 0
+    carried = from_nist = 0
     out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
-           f'<!-- DISA CCI list {escape(cci_version or "")} -> NIST SP 800-53 Rev 5; DoD guidance text carried forward from the Rev 4 mapping by CCI -->',
+           f'<!-- DISA CCI list {escape(cci_version or "")} -> NIST SP 800-53 Rev 5; DoD guidance text carried forward from the Rev 4 mapping by CCI; '
+           f'other pairs carry NIST SP 800-53A Rev 5 assessment objectives (OSCAL catalog {escape(catalog_version)}), labeled as NIST text -->',
            '<Pairs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">']
     for family, number, enhancement, index, cci in sorted(pairs, key=lambda p: (p[0], p[1], p[2], p[4])):
         if (family, number, enhancement) not in controls:
             continue
         impl, procedures = guidance.get(cci, ("", ""))
         carried += cci in guidance
+        if cci not in guidance:
+            procedures = nist_procedure(index, objectives[(family, number, enhancement)])
+            from_nist += bool(procedures)
         out.append(f'  <Pair family="{family}" number="{number}" enhancement="{enhancement}" indicator={quoteattr(index)} cci="{cci}">')
         out.append(f"    <ImplementationGuidance>{escape(impl)}</ImplementationGuidance>")
         out.append(f"    <AssessmentProcedures>{escape(procedures)}</AssessmentProcedures>")
@@ -265,7 +315,7 @@ def main():
         print(f"CNSSI 1253 baselines applied to {cnss_hits[0] // 3} of {len(controls)} controls")
     print(f"CCI list {cci_version}: {len(pairs)} Rev 5 references, {len(pairs) - len(missing)} mapped, "
           f"{len(missing)} to unknown/withdrawn controls, {len(skipped)} unparseable indexes")
-    print(f"DoD guidance carried forward for {carried} pairs; monitoring frequency kept for {kept} controls")
+    print(f"DoD guidance carried forward for {carried} pairs; NIST assessment objectives for {from_nist} pairs; monitoring frequency kept for {kept} controls")
     for item in (missing + skipped)[:20]:
         print("  unmapped:", item, file=sys.stderr)
 
