@@ -106,7 +106,7 @@ try {
     # --- Database creation ---------------------------------------------------------------------
     [void](New-Object Vulnerator.Model.DataAccess.DatabaseBuilder)
     Assert-That ([System.IO.File]::Exists($dbPath)) 'database file created'
-    Assert-That ([int](Get-Scalar 'PRAGMA user_version') -eq 7) 'reference data version is 7 (Rev 5, CCI list 2026-07-14, CNSSI 1253)'
+    Assert-That ([int](Get-Scalar 'PRAGMA user_version') -eq 8) 'reference data version is 8 (Rev 5, CCI list 2026-07-14, CNSSI 1253, NIST 800-53A objectives)'
     Assert-That ([int](Get-Scalar "SELECT COUNT(*) FROM Groups WHERE GroupName = 'All'") -eq 1) 'default group "All" seeded'
     Assert-That ([int](Get-Scalar 'SELECT COUNT(*) FROM NIST_ControlsCCIs') -gt 3000) 'Rev 5 CCI-to-control mappings loaded'
     $cciRows = [int](Get-Scalar 'SELECT COUNT(*) FROM CCIs')
