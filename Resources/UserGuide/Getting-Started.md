@@ -27,7 +27,8 @@ The database uses the SQLite engine built into Windows, so no separate database 
 3. **STIG Library** - load the DISA quarterly STIG library zip, or the individual benchmark files (*-xccdf.xml). If the
    zip cannot be brought onto the machine, use **Extract benchmarks from a library zip...** on a machine that has it and
    copy the extracted .xml files over. Reload each quarter; newer releases replace older ones.
-4. **Assessment Procedures** - import your eMASS IG/AP export (.xlsx or CSV). If the file carries a sensitivity label
+4. **Assessment Procedures** - import your eMASS IG/AP export (.xlsx or CSV); an "Implementation Guidance" column is
+   imported too when the file has one. If the file carries a sensitivity label
    you are asked to confirm it before it is read.
 
 Without a STIG library, checklists and SCAP results still import, but rules come only from the files themselves;

@@ -14,7 +14,7 @@ namespace Vulnerator.Model.BusinessLogic
     /// <summary>
     /// Imports assessment procedures by CCI: an eMASS "IG/APs" export (Control Number, AP Acronym, CCI, CCI Definition,
     /// Assessment Procedures, Potential Assessment Methods and Objectives) or any workbook or CSV with equivalent
-    /// columns, into the local database. The data is kept in its own table and
+    /// columns, into the local database. An "Implementation Guidance" column is imported too when the file has one. The data is kept in its own table and
     /// re-applied to the CCI-to-control mappings whenever the reference data reloads, so it is loaded once per
     /// machine from the user's own export and never ships with Vulnerator.
     /// </summary>
@@ -28,6 +28,7 @@ namespace Vulnerator.Model.BusinessLogic
         private static readonly string[] ApHeaders = { "AP Acronym", "AP", "AP ID", "AP Number", "Assessment Procedure ID", "Assessment Procedure Acronym" };
         private static readonly string[] ProcedureHeaders = { "Assessment Procedures", "Assessment Procedure", "Assessment Procedure Text", "Procedure", "Test Procedure" };
         private static readonly string[] MethodHeaders = { "Potential Assessment Methods and Objectives", "Assessment Methods", "Assessment Methods and Objectives", "Methods" };
+        private static readonly string[] GuidanceHeaders = { "Implementation Guidance", "CCI Implementation Guidance", "DoD Implementation Guidance", "Guidance" };
 
         /// <summary>
         /// Imports assessment procedures from an eMASS IG/AP export or any workbook (.xlsx / .xlsm) or delimited text
@@ -73,32 +74,50 @@ namespace Vulnerator.Model.BusinessLogic
             int header = -1;
             foreach (List<string[]> table in tables)
             {
-                header = table.FindIndex(r => Find(r, CciHeaders) >= 0 && (Find(r, ApHeaders) >= 0 || Find(r, ProcedureHeaders) >= 0));
+                header = table.FindIndex(r => Find(r, CciHeaders) >= 0 && (Find(r, ApHeaders) >= 0 || Find(r, ProcedureHeaders) >= 0 || Find(r, GuidanceHeaders) >= 0));
                 if (header >= 0)
                 { rows = table; break; }
             }
             if (rows == null)
             {
                 return "No assessment procedures found: the file needs a header row with a \"CCI\" column and an " +
-                       "\"AP Acronym\" or \"Assessment Procedures\" column (as in the eMASS IG/AP export).";
+                       "\"AP Acronym\", \"Assessment Procedures\" or \"Implementation Guidance\" column (as in the eMASS IG/AP export).";
             }
             int colCci = Find(rows[header], CciHeaders);
             int colControl = Find(rows[header], ControlHeaders);
             int colAp = Find(rows[header], ApHeaders);
             int colProcedure = Find(rows[header], ProcedureHeaders);
             int colMethods = Find(rows[header], MethodHeaders);
+            int colGuidance = Find(rows[header], GuidanceHeaders);
+            // A file with only one of the two leaves the other as it was imported before.
+            bool hasProcedures = colAp >= 0 || colProcedure >= 0;
 
             HashSet<string> seen = new HashSet<string>();
-            int imported = 0, skipped = 0, applied;
+            HashSet<string> guided = new HashSet<string>();
+            int skipped = 0, applied;
             try
             {
                 if (!DatabaseBuilder.sqliteConnection.State.ToString().Equals("Open"))
                 { DatabaseBuilder.sqliteConnection.Open(); }
                 using (SQLiteTransaction transaction = DatabaseBuilder.sqliteConnection.BeginTransaction())
                 using (SQLiteCommand command = DatabaseBuilder.sqliteConnection.CreateCommand())
+                using (SQLiteCommand guidanceCommand = DatabaseBuilder.sqliteConnection.CreateCommand())
                 {
-                    command.CommandText = "DELETE FROM EmassAssessmentProcedures;";
-                    command.ExecuteNonQuery();
+                    if (hasProcedures)
+                    {
+                        command.CommandText = "DELETE FROM EmassAssessmentProcedures;";
+                        command.ExecuteNonQuery();
+                    }
+                    if (colGuidance >= 0)
+                    {
+                        guidanceCommand.CommandText = "DELETE FROM CciImplementationGuidance;";
+                        guidanceCommand.ExecuteNonQuery();
+                    }
+                    guidanceCommand.CommandText =
+                        "INSERT OR REPLACE INTO CciImplementationGuidance (CCI_Number, ImplementationGuidance, ImportedOn) VALUES (@CCI, @Guidance, @ImportedOn);";
+                    SQLiteParameter guidanceCci = guidanceCommand.Parameters.Add("@CCI", System.Data.DbType.String);
+                    SQLiteParameter guidance = guidanceCommand.Parameters.Add("@Guidance", System.Data.DbType.String);
+                    guidanceCommand.Parameters.AddWithValue("@ImportedOn", DateTime.Now);
                     command.CommandText =
                         "INSERT OR REPLACE INTO EmassAssessmentProcedures (CCI_Number, ControlNumber, AP_Acronym, AssessmentProcedure, AssessmentMethods, ImportedOn) " +
                         "VALUES (@CCI, @Control, @AP, @Procedure, @Methods, @ImportedOn);";
@@ -122,30 +141,60 @@ namespace Vulnerator.Model.BusinessLogic
                         ap.Value = Cell(rows[i], colAp).Trim();
                         procedure.Value = Cell(rows[i], colProcedure).Trim();
                         methods.Value = Cell(rows[i], colMethods).Trim();
+                        string guidanceText = Cell(rows[i], colGuidance).Trim();
                         foreach (string number in numbers)
                         {
-                            cci.Value = number;
-                            command.ExecuteNonQuery();
-                            if (seen.Add(number))
-                            { imported++; }
+                            if (hasProcedures)
+                            {
+                                cci.Value = number;
+                                command.ExecuteNonQuery();
+                                seen.Add(number);
+                            }
+                            if (guidanceText.Length > 0)
+                            {
+                                guidanceCci.Value = number;
+                                guidance.Value = guidanceText;
+                                guidanceCommand.ExecuteNonQuery();
+                                guided.Add(number);
+                            }
                         }
                     }
-                    command.Parameters.Clear();
-                    applied = Apply(command);
+                    int withProcedures = ApplyProcedures(command);
+                    int withGuidance = ApplyGuidance(command);
+                    applied = hasProcedures ? withProcedures : withGuidance;
                     transaction.Commit();
                 }
             }
             finally
             { DatabaseBuilder.sqliteConnection.Close(); }
 
-            string result = $"Imported assessment procedures for {imported} CCI(s); {applied} CCI-to-control mapping(s) updated" +
+            string what = string.Join(" and ", new[]
+            {
+                hasProcedures ? $"assessment procedures for {seen.Count} CCI(s)" : null,
+                colGuidance >= 0 ? $"implementation guidance for {guided.Count} CCI(s)" : null
+            }.Where(s => s != null));
+            string result = $"Imported {what}; {applied} CCI-to-control mapping(s) updated" +
                             (skipped > 0 ? $"; {skipped} row(s) without a CCI skipped." : ".");
             LogWriter.LogStatusUpdate(result);
             return result;
         }
 
-        /// <summary>Copies imported procedures onto the CCI-to-control mappings; returns the number of mappings updated.</summary>
-        public static int Apply(SQLiteCommand command)
+        /// <summary>Copies the imported procedures and guidance onto the CCI-to-control mappings.</summary>
+        public static void Apply(SQLiteCommand command)
+        {
+            ApplyProcedures(command);
+            ApplyGuidance(command);
+        }
+
+        private static int ApplyGuidance(SQLiteCommand command)
+        {
+            command.Parameters.Clear();
+            command.CommandText = new DdlReader().ReadDdl(
+                "Vulnerator.Resources.DdlFiles.StoredProcedures.Update.NistControlsCcisFromCciImplementationGuidance.dml", Assembly.GetExecutingAssembly());
+            return command.ExecuteNonQuery();
+        }
+
+        private static int ApplyProcedures(SQLiteCommand command)
         {
             command.Parameters.Clear();
             command.CommandText = new DdlReader().ReadDdl(

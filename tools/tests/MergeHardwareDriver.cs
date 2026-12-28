@@ -156,7 +156,76 @@ public static class MergeHardwareDriver
         Check(Count("SELECT COUNT(*) FROM MitigationsOrConditions WHERE MitigationOrCondition_ID = 9001") == 0 && Count("SELECT COUNT(*) FROM MitigationsOrConditions WHERE MitigationOrCondition_ID = 9002") == 1, "only the ticked row's mitigation is deleted");
 
         FilterAndBulkProcess();
+        CciMapping();
     }
+
+    /// <summary>6. The CCI Mapping tab: approve a mapping, change it (the approval goes), and add a CCI to the ticked vulnerabilities.</summary>
+    private static void CciMapping()
+    {
+        const string approvals = "SELECT COUNT(*) FROM VulnerabilityCciApprovals WHERE Approver = 'merge-test' AND Vulnerability_ID = ";
+        Show(() => new Vulnerator.View.UI.VulnerabilityManagementView(), "CCI Mapping");
+        DataGrid grid = Named<DataGrid>("cciMappingGrid");
+        int row = Get(() => grid.Items.Cast<Vulnerator.Model.Entity.Vulnerability>().ToList().FindIndex(v => v.CCIs.Count > 0));
+        Check(row >= 0, "an imported vulnerability has CCIs");
+        if (row < 0) return;
+        Func<Vulnerator.Model.Entity.Vulnerability> vulnerability = () => (Vulnerator.Model.Entity.Vulnerability)grid.Items[row];
+        long id = Get(() => vulnerability().Vulnerability_ID);
+        Func<string, long> mapped = cci => Count("SELECT COUNT(*) FROM VulnerabilitiesCCIs VC JOIN CCIs C ON C.CCI_ID = VC.CCI_ID WHERE C.CCI_Number = '" + cci + "' AND VC.Vulnerability_ID = " + id);
+        Action clickApproved = () => Click(Get(() => (FrameworkElement)Find<CheckBox>((DependencyObject)grid.ItemContainerGenerator.ContainerFromIndex(row)).Last()));
+
+        clickApproved();
+        CloseMessage("Approving a CCI mapping");
+        Check(Count(approvals + id) == 1, "Approved records the current user as approver");
+        Check(Get(() => vulnerability().CciMappingApprover) == "merge-test", "the Approver column shows the approver");
+        Reload();
+        Check(Get(() => vulnerability().CciMappingIsApproved), "the approval is still shown when the list reloads");
+        clickApproved();
+        Check(Count(approvals + id) == 0 && Get(() => vulnerability().CciMappingApprover) == null, "clicking Approved again withdraws the approval");
+        clickApproved();
+
+        Click(Get(() => (FrameworkElement)Find<DataGridCell>((DependencyObject)grid.ItemContainerGenerator.ContainerFromIndex(row)).First(c => (c.Column.Header as string) == "Vulnerability ID")));
+        Expand("cciMappingExpander");
+        DataGrid ccis = Named<DataGrid>("nistControlsCcisGrid");
+        Check(Get(() => ((Vulnerator.Model.Entity.NIST_ControlCCI)ccis.Items[0]).IsChecked), "the mapped CCIs are ticked and listed first");
+        Click(Named<TextBox>("cciFindBox"));
+        Type("000057");
+        Check(Get(() => ccis.Items.Count) == 1, "Find shows the one CCI (" + Get(() => ccis.Items.Count) + " shown)");
+        Click(Get(() => (FrameworkElement)Find<CheckBox>((DependencyObject)ccis.ItemContainerGenerator.ContainerFromIndex(0)).First()));
+        CloseMessage("Mapping a CCI");
+        Check(mapped("000057") == 1, "ticking a CCI maps it");
+        Check(Count(approvals + id) == 0 && !Get(() => vulnerability().CciMappingIsApproved), "a changed mapping is no longer approved");
+        Check(Get(() => Find<TextBox>(host).Any(b => b.IsVisible && b.Text.Contains("NIST text, not DoD guidance"))), "a CCI without DoD text shows the NIST objectives, labeled");
+        Shot("cci-mapping");
+        Click(Get(() => (FrameworkElement)Find<CheckBox>((DependencyObject)ccis.ItemContainerGenerator.ContainerFromIndex(0)).First()));
+        Check(mapped("000057") == 0, "unticking it removes the mapping");
+        Expand("cciMappingExpander");
+
+        long before = Count("SELECT COUNT(*) FROM VulnerabilitiesCCIs");
+        foreach (int index in new[] { 0, 1 })
+        {
+            int tick = index;
+            Click(Get(() => (FrameworkElement)Find<CheckBox>((DependencyObject)grid.ItemContainerGenerator.ContainerFromIndex(tick)).First()));
+        }
+        Expand("bulkCciExpander");
+        Click(Named<TextBox>("bulkCciFindBox"));
+        Type("000184");
+        DataGrid bulk = Named<DataGrid>("bulkNistControlsCcisGrid");
+        Click(Get(() => (FrameworkElement)Find<CheckBox>((DependencyObject)bulk.ItemContainerGenerator.ContainerFromIndex(0)).First()));
+        Shot("cci-mapping-bulk");
+        Click(Get(() => (FrameworkElement)Buttons(host, "Apply").First(b => b.IsVisible)));
+        string question = Answer(6);
+        Check(question != null && question.Contains("Add CCI-000184 to 2 "), "Bulk Process CCI Mappings asks first (" + question + ")");
+        for (int i = 0; i < 60 && Count("SELECT COUNT(*) FROM VulnerabilitiesCCIs") != before + 2; i++) Thread.Sleep(100);
+        Thread.Sleep(1500);
+        CloseMessage("Bulk Process CCI Mappings");
+        Check(Count("SELECT COUNT(*) FROM VulnerabilitiesCCIs") == before + 2, "the CCI is added to the two ticked vulnerabilities");
+    }
+
+    private static T Named<T>(string name) where T : FrameworkElement
+    { return Get(() => Find<T>(host).First(e => e.Name == name && e.IsVisible)); }
+
+    private static void Expand(string name)
+    { Click(Get(() => (FrameworkElement)Find<System.Windows.Controls.Primitives.ToggleButton>(Find<Expander>(host).First(e => e.Name == name && e.IsVisible)).First())); }
 
     /// <summary>5. The Filter and Bulk Process panels: only the ticked rows change, after asking, and hidden ticks are counted.</summary>
     private static void FilterAndBulkProcess()

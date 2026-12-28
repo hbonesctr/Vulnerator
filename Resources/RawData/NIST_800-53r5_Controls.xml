@@ -3529,7 +3529,7 @@ Systems support authenticator management by organization-defined settings and re
   </Control>
   <Control family="IA" number="13" enhancement="3">
     <Title>Identity Providers and Authorization Servers | Token Management</Title>
-    <Text>In accordance with {{ insert: param, ia-13_odp.01 }}, assertions and access tokens are:
+    <Text>In accordance with [Assignment: organization-defined policy], assertions and access tokens are:
     (a) generated;
     (b) issued;
     (c) refreshed;
@@ -7991,7 +7991,7 @@ Organizations that rely on commercial providers who offer transmission services 
   </Control>
   <Control family="SC" number="42" enhancement="2">
     <Title>Sensor Capability and Data | Authorized Use</Title>
-    <Text>Employ the following measures so that data or information collected by {{ insert: param, sc-42.01_odp }} is only used for authorized purposes: [Assignment: organization-defined measures].</Text>
+    <Text>Employ the following measures so that data or information collected by [Assignment: organization-defined sensors] is only used for authorized purposes: [Assignment: organization-defined measures].</Text>
     <SupplementalGuidance>Information collected by sensors for a specific authorized purpose could be misused for some unauthorized purpose. For example, GPS sensors that are used to support traffic navigation could be misused to track the movements of individuals. Measures to mitigate such activities include additional training to help ensure that authorized individuals do not abuse their authority and, in the case where sensor data is maintained by external parties, contractual restrictions on the use of such data.</SupplementalGuidance>
     <Confidentiality high="false" moderate="false" low="false" />
     <Integrity high="false" moderate="false" low="false" />
@@ -8650,7 +8650,7 @@ Depending on the security architecture, the distribution and configuration of mo
   </Control>
   <Control family="SI" number="10" enhancement="1">
     <Title>Information Input Validation | Manual Override Capability</Title>
-    <Text>    (a) Provide a manual override capability for input validation of the following information inputs: {{ insert: param, si-10_odp }};
+    <Text>    (a) Provide a manual override capability for input validation of the following information inputs: [Assignment: organization-defined information inputs];
     (b) Restrict the use of the manual override capability to only [Assignment: organization-defined authorized individuals] ; and
     (c) Audit the use of the manual override capability.</Text>
     <SupplementalGuidance>In certain situations, such as during events that are defined in contingency plans, a manual override capability for input validation may be needed. Manual overrides are used only in limited circumstances and with the inputs defined by the organization.</SupplementalGuidance>
