@@ -56,7 +56,7 @@ namespace Vulnerator.Model.BusinessLogic.Reports
             public DateTime? Observed { get; set; }
         }
 
-        // Keep the plugin IDs here and in Query the same.
+        // Keep the plugin IDs here and in the query in Load the same.
         private static readonly Dictionary<string, string> GroupPlugins = new Dictionary<string, string>
         {
             { "10901", "Account Operators" }, { "10902", "Administrators" }, { "10903", "Server Operators" },
@@ -64,7 +64,18 @@ namespace Vulnerator.Model.BusinessLogic.Reports
             { "10908", "Domain Administrators" }
         };
 
-        private const string Query = @"
+        // "  - name", "  - name (id 500, Administrator account)", "  - DOMAIN\name (User)"
+        private static readonly Regex Entry = new Regex(@"^\s*-\s+(?<entry>\S.*?)\s*$");
+        private static readonly Regex AccountId = new Regex(@"^(?<name>.+?)\s+\(id\s+(?<id>\d+)(?:,\s*(?<label>[^)]*))?\)$", RegexOptions.IgnoreCase);
+        private static readonly Regex GroupMember = new Regex(@"^(?:(?<domain>[^\\]+)\\)?(?<name>.+?)(?:\s+\((?<type>[A-Za-z ]+)\))?$");
+
+        /// <summary>Plugin output by Hardware_ID. Uses the open connection.</summary>
+        public static Dictionary<long, List<PluginOutput>> Load(SQLiteConnection connection)
+        {
+            Dictionary<long, List<PluginOutput>> outputs = new Dictionary<long, List<PluginOutput>>();
+            using (SQLiteCommand command = connection.CreateCommand())
+            {
+                command.CommandText = @"
 SELECT UF.Hardware_ID, V.UniqueVulnerabilityIdentifier, UF.ToolGeneratedOutput, UF.LastObserved
 FROM UniqueFindings UF
          JOIN Vulnerabilities V ON UF.Vulnerability_ID = V.Vulnerability_ID
@@ -78,19 +89,6 @@ WHERE FT.FindingType = 'ACAS'
       '10911', '10912', '10913', '10914', '10915', '10916',
       '10901', '10902', '10903', '10904', '10905', '10906', '10908')
 ORDER BY UF.Hardware_ID, V.UniqueVulnerabilityIdentifier";
-
-        // "  - name", "  - name (id 500, Administrator account)", "  - DOMAIN\name (User)"
-        private static readonly Regex Entry = new Regex(@"^\s*-\s+(?<entry>\S.*?)\s*$");
-        private static readonly Regex AccountId = new Regex(@"^(?<name>.+?)\s+\(id\s+(?<id>\d+)(?:,\s*(?<label>[^)]*))?\)$", RegexOptions.IgnoreCase);
-        private static readonly Regex GroupMember = new Regex(@"^(?:(?<domain>[^\\]+)\\)?(?<name>.+?)(?:\s+\((?<type>[A-Za-z ]+)\))?$");
-
-        /// <summary>Plugin output by Hardware_ID. Uses the open connection.</summary>
-        public static Dictionary<long, List<PluginOutput>> Load(SQLiteConnection connection)
-        {
-            Dictionary<long, List<PluginOutput>> outputs = new Dictionary<long, List<PluginOutput>>();
-            using (SQLiteCommand command = connection.CreateCommand())
-            {
-                command.CommandText = Query;
                 using (SQLiteDataReader reader = command.ExecuteReader())
                 {
                     while (reader.Read())

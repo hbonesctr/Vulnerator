@@ -29,7 +29,13 @@ namespace Vulnerator.Model.BusinessLogic.Reports
     /// </summary>
     public static class ReportHosts
     {
-        private const string Query = @"
+        /// <summary>Uses the open connection.</summary>
+        public static List<ReportHost> Load(SQLiteConnection connection, string reportName)
+        {
+            List<ReportHost> hosts = new List<ReportHost>();
+            using (SQLiteCommand command = connection.CreateCommand())
+            {
+                command.CommandText = @"
 WITH ReportGroups AS (
     SELECT G.Group_ID
     FROM ReportGroupUserSettings S
@@ -59,14 +65,6 @@ FROM Hardware H
 WHERE NOT EXISTS (SELECT 1 FROM ReportGroups)
    OR EXISTS (SELECT 1 FROM HardwareGroups HG WHERE HG.Hardware_ID = H.Hardware_ID AND HG.Group_ID IN (SELECT Group_ID FROM ReportGroups))
 ORDER BY HostName COLLATE NOCASE";
-
-        /// <summary>Uses the open connection.</summary>
-        public static List<ReportHost> Load(SQLiteConnection connection, string reportName)
-        {
-            List<ReportHost> hosts = new List<ReportHost>();
-            using (SQLiteCommand command = connection.CreateCommand())
-            {
-                command.CommandText = Query;
                 command.Parameters.Add(new SQLiteParameter("UserName", DatabaseBuilder.CurrentUser()));
                 command.Parameters.Add(new SQLiteParameter("ReportName", reportName));
                 using (SQLiteDataReader reader = command.ExecuteReader())
