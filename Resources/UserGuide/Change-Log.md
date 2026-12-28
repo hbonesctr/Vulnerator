@@ -1,4 +1,22 @@
-﻿# Vulnerator 2.0 (7.5.2)
+﻿# Vulnerator 2.0 (7.5.3)
+###### Version 7.5.3, December 2026
+
+| Change Description |
+| :----------------- |
+| Merge Hardware uses the records ticked in the Hardware list; the Hardware, Software, Groups, Ports / Protocols / Services and Vulnerability Management lists delete the ticked rows (or the highlighted one when none is ticked) and ask first |
+| Filter and Bulk Process panels on the Hardware, Software, Groups, Ports / Protocols / Services and Group Mitigations lists |
+| CCI Mapping tab: map vulnerabilities to CCIs and approve the mapping. CCIs without published DoD text show the NIST SP 800-53A assessment objectives, labeled as NIST text |
+| RMF page: fill in an accreditation's package from System Overview to Monitor |
+| Reporting > Configuration Management: OS Breakdown and User Breakdown reports, Update Report and Discard Changes; Launch Selected Reports uses boxes just ticked |
+| Settings are carried over once after an upgrade and no longer revert at every start |
+| Loading window at start; Black and White and PowerShell themes |
+| log4net updated to 3.6.0 |
+| Opening an existing database rebuilds nine RMF tables (rows are kept) and reloads the CCI reference data once; back up the database before upgrading |
+
+
+----------
+
+# Vulnerator 2.0 (7.5.2)
 ###### Version 7.5.2, November 2026
 
 | Change Description |
