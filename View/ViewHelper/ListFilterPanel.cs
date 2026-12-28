@@ -78,7 +78,9 @@ namespace Vulnerator.View.ViewHelper
             box.ItemsSource = new[] { Any };
             box.SelectedItem = Any;
             box.SelectionChanged += (sender, e) => Changed();
-            Add(box, new Criterion { Choice = box, Values = item => item is T row ? Normalize(values(row)) : new[] { Blank } });
+            Criterion criterion = new Criterion { Choice = box, Values = item => item is T row ? Normalize(values(row)) : new[] { Blank } };
+            box.DropDownOpened += (sender, e) => RefreshChoices(criterion);
+            Add(box, criterion);
         }
 
         /// <summary>Starts filtering the list; call after adding the fields.</summary>
@@ -157,21 +159,32 @@ namespace Vulnerator.View.ViewHelper
             updating = true;
             try
             {
-                foreach (Criterion criterion in criteria.Where(c => c.Choice != null))
-                {
-                    string picked = criterion.Choice.SelectedItem as string ?? Any;
-                    HashSet<string> found = new HashSet<string>(items.SelectMany(criterion.Values), StringComparer.OrdinalIgnoreCase);
-                    // A picked value stays picked even when no row has it any more: a filter never switches off by itself.
-                    if (picked != Any) found.Add(picked);
-                    List<string> choices = new List<string> { Any };
-                    choices.AddRange(found.Where(v => v != Blank).OrderBy(v => v, StringComparer.OrdinalIgnoreCase));
-                    if (found.Contains(Blank)) choices.Add(Blank);
-                    criterion.Choice.ItemsSource = choices;
-                    criterion.Choice.SelectedItem = choices.First(c => string.Equals(c, picked, StringComparison.OrdinalIgnoreCase));
-                }
+                foreach (Criterion criterion in criteria.Where(c => c.Choice != null)) FillChoices(criterion, items);
             }
             finally { updating = false; }
             Apply();
+        }
+
+        /// <summary>Offers the values the rows have now: a page that stores its changes later keeps its list while values change.</summary>
+        private void RefreshChoices(Criterion criterion)
+        {
+            if (grid?.ItemsSource == null) return;
+            updating = true;
+            try { FillChoices(criterion, grid.ItemsSource.Cast<object>()); }
+            finally { updating = false; }
+        }
+
+        private static void FillChoices(Criterion criterion, IEnumerable<object> items)
+        {
+            string picked = criterion.Choice.SelectedItem as string ?? Any;
+            HashSet<string> found = new HashSet<string>(items.SelectMany(criterion.Values), StringComparer.OrdinalIgnoreCase);
+            // A picked value stays picked even when no row has it any more: a filter never switches off by itself.
+            if (picked != Any) found.Add(picked);
+            List<string> choices = new List<string> { Any };
+            choices.AddRange(found.Where(v => v != Blank).OrderBy(v => v, StringComparer.OrdinalIgnoreCase));
+            if (found.Contains(Blank)) choices.Add(Blank);
+            criterion.Choice.ItemsSource = choices;
+            criterion.Choice.SelectedItem = choices.First(c => string.Equals(c, picked, StringComparison.OrdinalIgnoreCase));
         }
 
         private static string[] Normalize(IEnumerable<string> values)

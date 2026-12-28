@@ -282,6 +282,9 @@ public static partial class MergeHardwareDriver
         Get<object>(() =>
         {
             ComboBox box = Box<ComboBox>(panel, label);
+            // Opening it brings its values up to date.
+            box.IsDropDownOpen = true;
+            box.IsDropDownOpen = false;
             box.SelectedItem = box.Items.Cast<object>().First(i => i.ToString() == choice);
             return null;
         });

@@ -46,7 +46,7 @@ public static partial class MergeHardwareDriver
         // System overview.
         TypeIn("Package.GroupAcronym", "AAA");
         TypeIn("Package.AccreditationVersion", "7");
-        Get<object>(() => { Bound<ComboBox>("Package.SystemType").SelectedIndex = 0; return null; });
+        Get<object>(() => { Bound<ComboBox>("Package.SystemType").SelectedIndex = 1; return null; });
         string systemType = Get(() => Rmf().Package.SystemType);
         Check(!string.IsNullOrEmpty(systemType), "picking a System Type reaches the package (" + systemType + ")");
         AddRow("Locations", "locationsGrid");

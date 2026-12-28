@@ -113,6 +113,23 @@ namespace Vulnerator.Model.DataAccess
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
+            // Tables whose names are not the plural Entity Framework would make of the entity.
+            modelBuilder.Entity<AuthorizationToConnectOrInterim_ATC_PendingItem>().ToTable("AuthorizationToConnectOrInterim_ATC_PendingItems");
+            modelBuilder.Entity<Connectivity>().ToTable("Connectivity");
+            modelBuilder.Entity<ControlApplicabilityAssessment>().ToTable("ControlApplicabilityAssessment");
+            modelBuilder.Entity<ControlSelection>().ToTable("ControlSelection");
+            modelBuilder.Entity<DADMS_Network>().ToTable("DADMS_Networks");
+            modelBuilder.Entity<EntranceCriteria>().ToTable("EntranceCriteria");
+            modelBuilder.Entity<ExitCriteria>().ToTable("ExitCriteria");
+            modelBuilder.Entity<IA_Control>().ToTable("IA_Controls");
+            modelBuilder.Entity<IATA_Standard>().ToTable("IATA_Standards");
+            modelBuilder.Entity<NIST_Control>().ToTable("NIST_Controls");
+            modelBuilder.Entity<PIT_Determination>().ToTable("PIT_Determination");
+            modelBuilder.Entity<RelatedTesting>().ToTable("RelatedTesting");
+            modelBuilder.Entity<SCAP_Score>().ToTable("SCAP_Scores");
+            modelBuilder.Entity<StepOneQuestionnaire>().ToTable("StepOneQuestionnaire");
+            modelBuilder.Entity<SystemCategorization>().ToTable("SystemCategorization");
+
             modelBuilder.Entity<Contact>()
                 .HasMany(e => e.Certifications)
                 .WithMany(e => e.Contacts)
@@ -133,9 +150,9 @@ namespace Vulnerator.Model.DataAccess
                 .HasMany(e => e.Contacts)
                 .WithOptional(e => e.Organization);
 
-            modelBuilder.Entity<CustomTestCase>().HasRequired(e => e.CCI).WithMany(e => e.CustomTestCases);
+            modelBuilder.Entity<CustomTestCase>().HasRequired(e => e.CCI).WithMany(e => e.CustomTestCases).HasForeignKey(e => e.TestCase_CCI_ID);
 
-            modelBuilder.Entity<CCI>().HasMany(e => e.CustomTestCases).WithRequired(e => e.CCI);
+            modelBuilder.Entity<CCI>().HasMany(e => e.CustomTestCases).WithRequired(e => e.CCI).HasForeignKey(e => e.TestCase_CCI_ID);
 
             modelBuilder.Entity<EnumeratedWindowsUser>().HasMany(e => e.WindowsDomainUserSettings)
                 .WithMany(e => e.EnumeratedWindowsUsers)
@@ -659,7 +676,7 @@ namespace Vulnerator.Model.DataAccess
             modelBuilder.Entity<Software>().HasMany(e => e.SoftwareHardwares)
                 .WithRequired(e => e.Software);
 
-            modelBuilder.Entity<StepOneQuestionnaire>().HasOptional(e => e.BaselineLocation);
+            modelBuilder.Entity<StepOneQuestionnaire>().HasOptional(e => e.BaselineLocation).WithMany().HasForeignKey(e => e.BaselineLocation_ID);
 
             modelBuilder.Entity<StepOneQuestionnaire>().HasMany(e => e.AuthorizationConditions)
                 .WithMany(e => e.StepOneQuestionnaires)

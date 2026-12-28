@@ -1029,7 +1029,8 @@
                         <Expander Margin="5,0,5,5"
                                   Background="{DynamicResource MahApps.Brushes.Window.Background}"
                                   BorderThickness="0"
-                                  IsExpanded="True">
+                                  IsExpanded="True"
+                                  Style="{StaticResource CustomExpander}">
                             <Expander.Header>
                                 <Label Style="{StaticResource TopLevelHeaderStyle}">
                                     <TextBlock Text="RMF Team Members"
@@ -1144,7 +1145,8 @@
                         <Expander Margin="5,0,5,5"
                                   Background="{DynamicResource MahApps.Brushes.Window.Background}"
                                   BorderThickness="0"
-                                  IsExpanded="True">
+                                  IsExpanded="True"
+                                  Style="{StaticResource CustomExpander}">
                             <Expander.Header>
                                 <Label Style="{StaticResource TopLevelHeaderStyle}">
                                     <TextBlock Text="Additional Considerations"
@@ -1417,7 +1419,8 @@
                         <Expander Margin="5,0,5,5"
                                   Background="{DynamicResource MahApps.Brushes.Window.Background}"
                                   BorderThickness="0"
-                                  IsExpanded="True">
+                                  IsExpanded="True"
+                                  Style="{StaticResource CustomExpander}">
                             <Expander.Header>
                                 <Label Style="{StaticResource TopLevelHeaderStyle}">
                                     <TextBlock Text="National Security System (NSS) Determination"
@@ -1478,7 +1481,8 @@
                         <Expander Margin="5,0,5,5"
                                   Background="{DynamicResource MahApps.Brushes.Window.Background}"
                                   BorderThickness="0"
-                                  IsExpanded="True">
+                                  IsExpanded="True"
+                                  Style="{StaticResource CustomExpander}">
                             <Expander.Header>
                                 <Label Style="{StaticResource TopLevelHeaderStyle}">
                                     <TextBlock Text="Information Types Identification"
@@ -1585,7 +1589,8 @@
                         <Expander Margin="5,0"
                                   Background="{DynamicResource MahApps.Brushes.Window.Background}"
                                   BorderThickness="0"
-                                  IsExpanded="True">
+                                  IsExpanded="True"
+                                  Style="{StaticResource CustomExpander}">
                             <Expander.Header>
                                 <Label Style="{StaticResource TopLevelHeaderStyle}">
                                     <TextBlock Text="Overall System Security Category"
@@ -1662,10 +1667,12 @@
                             <Button Command="{Binding ApplyBaselineCommand}"
                                     Content="Add Baseline Controls"
                                     DockPanel.Dock="Right"
+                                    VerticalAlignment="Center"
                                     ToolTip="Puts the controls CNSSI 1253 asks for at this security category in the control set; nothing is taken out" />
                             <TextBlock VerticalAlignment="Center"
                                        Text="Turn on In Control Set for the controls that apply. The check boxes on the left are for Bulk Process."
-                                       TextWrapping="Wrap" />
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                         </DockPanel>
                         <DataGrid x:Name="controlsGrid"
                                   Grid.Row="1"
@@ -1979,7 +1986,8 @@
                         <Expander Margin="5,0,5,5"
                                   Background="{DynamicResource MahApps.Brushes.Window.Background}"
                                   BorderThickness="0"
-                                  IsExpanded="True">
+                                  IsExpanded="True"
+                                  Style="{StaticResource CustomExpander}">
                             <Expander.Header>
                                 <Label Style="{StaticResource TopLevelHeaderStyle}">
                                     <TextBlock Text="Background"
@@ -2011,7 +2019,8 @@
                         <Expander Margin="5,0,5,5"
                                   Background="{DynamicResource MahApps.Brushes.Window.Background}"
                                   BorderThickness="0"
-                                  IsExpanded="True">
+                                  IsExpanded="True"
+                                  Style="{StaticResource CustomExpander}">
                             <Expander.Header>
                                 <Label Style="{StaticResource TopLevelHeaderStyle}">
                                     <TextBlock Text="Scope"
@@ -2047,7 +2056,8 @@
                         <Expander Margin="5,0,5,5"
                                   Background="{DynamicResource MahApps.Brushes.Window.Background}"
                                   BorderThickness="0"
-                                  IsExpanded="True">
+                                  IsExpanded="True"
+                                  Style="{StaticResource CustomExpander}">
                             <Expander.Header>
                                 <Label Style="{StaticResource TopLevelHeaderStyle}">
                                     <TextBlock Text="References"
@@ -2115,7 +2125,8 @@
                         <Expander Margin="5,0,5,5"
                                   Background="{DynamicResource MahApps.Brushes.Window.Background}"
                                   BorderThickness="0"
-                                  IsExpanded="True">
+                                  IsExpanded="True"
+                                  Style="{StaticResource CustomExpander}">
                             <Expander.Header>
                                 <Label Style="{StaticResource TopLevelHeaderStyle}">
                                     <TextBlock Text="Package Summary"
@@ -2129,7 +2140,8 @@
                         <Expander Margin="5,0,5,5"
                                   Background="{DynamicResource MahApps.Brushes.Window.Background}"
                                   BorderThickness="0"
-                                  IsExpanded="True">
+                                  IsExpanded="True"
+                                  Style="{StaticResource CustomExpander}">
                             <Expander.Header>
                                 <Label Style="{StaticResource TopLevelHeaderStyle}">
                                     <TextBlock Text="Authorization Decision"
