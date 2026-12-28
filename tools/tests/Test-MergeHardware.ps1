@@ -65,6 +65,8 @@ public static class ProgramFolder
         $indexer.SetValue($defaultSettings, (Join-Path $workDir 'log.txt'), [object[]]@('LogPath'))
         $indexer.SetValue($defaultSettings, 'merge-test', [object[]]@('ActiveUser'))
     }
+    # Nothing to import here; importing would also save a settings file for powershell.exe that breaks later scripts.
+    $indexer.SetValue($defaultSettings, $false, [object[]]@('UpgradeSettings'))
     & $useTestSettings
     (New-Object Vulnerator.Helper.Logger).Setup()
     [void](New-Object Vulnerator.Model.DataAccess.DatabaseBuilder)
