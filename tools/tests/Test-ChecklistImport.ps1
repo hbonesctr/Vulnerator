@@ -932,6 +932,43 @@ try {
     $misses = @('VUL-000124', 'fabrikam', '10.9') | ForEach-Object { & $find $_ }
     Assert-That (-not ($hits -contains $false) -and -not ($misses -contains $true)) ('the search finds registry numbers (own and merged), names and addresses (hits ' + ($hits -join ',') + '; misses ' + ($misses -join ',') + ')')
 
+    # --- Configuration Management reports: OS Breakdown and User Breakdown ----------------------------
+    foreach ($name in 'windows-accounts-old', 'windows-accounts') {
+        $scan = New-Object Vulnerator.Model.Object.File ($name, 'ACAS - Nessus', 'Ready', (Join-Path $fixtures ($name + '.nessus')), 'True')
+        $status = (New-Object Vulnerator.Model.BusinessLogic.AcasNessusReader).ReadAcasNessusFile($scan, 'TestGroup')
+        Assert-That ($status -eq 'Processed') ($name + ' imports (got "' + $status + '")')
+    }
+    # A group with one host only, for the group filter.
+    [void](Invoke-Sql "INSERT INTO Groups (GroupName, GroupTier) VALUES ('OneHostGroup', 1)")
+    [void](Invoke-Sql "INSERT INTO HardwareGroups (Hardware_ID, Group_ID) SELECT H.Hardware_ID, G.Group_ID FROM Hardware H, Groups G WHERE H.DiscoveredHostName = 'winhost01' AND G.GroupName = 'OneHostGroup'")
+    [void][Vulnerator.Model.DataAccess.DatabaseBuilder]::EnsureUserReportSettings()
+    $osCreator = [Vulnerator.Model.BusinessLogic.Reports.OpenXmlOsBreakdownReportCreator]
+    $userCreator = [Vulnerator.Model.BusinessLogic.Reports.OpenXmlUserBreakdownReportCreator]
+    $osResult = (New-Object $osCreator.FullName).CreateOsBreakdownReport((Join-Path $OutDir 'sample-OS-Breakdown.xlsx'))
+    $userResult = (New-Object $userCreator.FullName).CreateUserBreakdownReport((Join-Path $OutDir 'sample-User-Breakdown.xlsx'))
+    Assert-That ($osResult -like '*successful*' -and $userResult -like '*successful*') ('OS and User Breakdown exports run (got "' + $osResult + '", "' + $userResult + '")')
+    $hostTotal = [int](Get-Scalar 'SELECT COUNT(*) FROM Hardware')
+    $allHosts = @($osCreator::Load()).Count
+    Assert-That ($allHosts -ge 1 -and $allHosts -le $hostTotal) ('OS Breakdown lists hosts (' + $allHosts + ' of ' + $hostTotal + ')')
+    $winHost = @($userCreator::Load() | Where-Object { $_.Host.DiscoveredHostName -eq 'winhost01' })[0]
+    $accountText = (@($winHost.Windows.Accounts | ForEach-Object { $_.DisplayName + ':' + $(if ($_.IsLocal) { 'L' } else { 'D' }) + ':' + $_.Id + ':' + $_.Disabled + ':' + $_.PasswordNeverExpires + ':' + ($_.WindowsGroups -join '+') } | Sort-Object) -join '; ')
+    $expected = 'Administrator:L:500:False:True:Administrators; EXAMPLE\jdoe:D::False:False:Administrators; Guest:L:501:True:False:; svc-backup:L:1001:False:True:Backup Operators'
+    Assert-That ($accountText -eq $expected) ('accounts of the newest scan only, with their settings and groups (got "' + $accountText + '")')
+    Assert-That ($winHost.Windows.Members.Count -eq 4) ('privileged group members include groups (got ' + $winHost.Windows.Members.Count + ')')
+
+    # The report's own group filter, then Discard Changes.
+    $reportUser = [Vulnerator.Model.DataAccess.DatabaseBuilder]::CurrentUser()
+    $snapshot = [Vulnerator.Model.DataAccess.ReportSettingsSnapshot]::Take(9)
+    Assert-That (-not $snapshot.HasChanges()) 'a report just selected has no changes'
+    [void](Invoke-Sql "UPDATE ReportUseGlobalValueUserSettings SET UseGlobalGroupValue = 'False' WHERE RequiredReport_ID = 9 AND UserName = @u" @{ '@u' = $reportUser })
+    [void](Invoke-Sql "UPDATE ReportGroupUserSettings SET IsSelected = 'False' WHERE RequiredReport_ID = 9 AND UserName = @u AND Group_ID NOT IN (SELECT Group_ID FROM Groups WHERE GroupName = 'OneHostGroup')" @{ '@u' = $reportUser })
+    $inGroup = @($osCreator::Load())
+    Assert-That ($inGroup.Count -eq 1 -and $inGroup[0].DiscoveredHostName -eq 'winhost01') ('the group filter keeps only the host of the selected group (got ' + $inGroup.Count + ' of ' + $hostTotal + ')')
+    Assert-That ($snapshot.HasChanges()) 'changed report settings are noticed'
+    $snapshot.Restore()
+    $notRestored = [int](Get-Scalar "SELECT (SELECT COUNT(*) FROM ReportGroupUserSettings WHERE RequiredReport_ID = 9 AND UserName = @u AND IsSelected = 'False') + (SELECT COUNT(*) FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = 9 AND UserName = @u AND UseGlobalGroupValue = 'False')" @{ '@u' = $reportUser })
+    Assert-That ($notRestored -eq 0 -and -not $snapshot.HasChanges()) ('Discard Changes puts the settings back (' + $notRestored + ' not restored)')
+
     # --- Reports for a user the database was not built for -------------------------------------------
     $reportsBefore = [int](Get-Scalar 'SELECT COUNT(*) FROM RequiredReportUserSelections WHERE UserName = @u' @{ '@u' = 'second-user' })
     $indexer.SetValue($defaultSettings, 'second-user', [object[]]@('ActiveUser'))

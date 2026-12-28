@@ -2,6 +2,7 @@
 """
 Checks the STIG Details workbook and the PDF Summary produced by Test-ChecklistImport.ps1 from the synthetic files.
 Usage: python verify_summary_reports.py <sample-STIG-Details.xlsx> <sample-PDF-Summary.pdf> <sample-Ports-Protocols-Services.xlsx>
+           [<sample-OS-Breakdown.xlsx> <sample-User-Breakdown.xlsx>]
 """
 import re
 import sys
@@ -54,7 +55,28 @@ def check_pps(path):
     check(sum(int(r[5]) for r in rows) == len(host_rows), "Host Count adds up to the By Host rows")
 
 
-def main(xlsx_path, pdf_path, pps_path=None):
+def data_rows(sheet):
+    return [r for r in sheet.iter_rows(min_row=2, values_only=True) if r[0] is not None]
+
+
+def check_configuration(os_path, user_path):
+    book = openpyxl.load_workbook(os_path)
+    check(book.sheetnames == ["OS Breakdown", "By Host"], "OS Breakdown sheets: %s" % book.sheetnames)
+    systems, hosts = data_rows(book["OS Breakdown"]), data_rows(book["By Host"])
+    check(hosts and sum(int(r[1]) for r in systems) == len(hosts), "OS host counts add up to the By Host rows (%d)" % len(hosts))
+    check(any(r[0] == "Microsoft Windows Server 2022 Standard" and "winhost01" in r[3] for r in systems), "Windows Server 2022 lists winhost01")
+    book = openpyxl.load_workbook(user_path)
+    check(book.sheetnames == ["By Host", "Accounts", "Privileged Groups"], "User Breakdown sheets: %s" % book.sheetnames)
+    by_host = {r[0]: r for r in data_rows(book["By Host"])}
+    check([str(v) for v in by_host["winhost01"][3:10]] == ["3", "1", "3", "1", "2", "0", "0"], "winhost01 counts (%s)" % (by_host["winhost01"][3:10],))
+    check(any(r[3] is None and r[11] for r in by_host.values()), "hosts without account data say so")
+    accounts = data_rows(book["Accounts"])
+    check(len(accounts) == 4 and not any("svc.old" in r[2] for r in accounts), "accounts of the newest scan only (%d)" % len(accounts))
+    check(len(data_rows(book["Privileged Groups"])) == 4, "privileged group members")
+    check(all(sheet.freeze_panes == "A2" for sheet in book), "header rows frozen")
+
+
+def main(xlsx_path, pdf_path, pps_path=None, os_path=None, user_path=None):
     book = openpyxl.load_workbook(xlsx_path)
     check(book.sheetnames == ["STIG Details", "Summary by STIG"], "STIG Details sheets: %s" % book.sheetnames)
     details = book["STIG Details"]
@@ -85,6 +107,8 @@ def main(xlsx_path, pdf_path, pps_path=None):
 
     if pps_path:
         check_pps(pps_path)
+    if os_path and user_path:
+        check_configuration(os_path, user_path)
 
     if failures:
         print("%d check(s) failed" % len(failures))
@@ -93,4 +117,4 @@ def main(xlsx_path, pdf_path, pps_path=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:6])

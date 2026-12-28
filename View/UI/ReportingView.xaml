@@ -58,7 +58,7 @@
                                         <CheckBox Margin="5,0,0,0"
                                                   HorizontalAlignment="Center"
                                                   Command="{Binding DataContext.SetReportIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
-                                                  IsChecked="{Binding IsReportSelected, Mode=TwoWay}"
+                                                  IsChecked="{Binding IsReportSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                   Style="{StaticResource CustomCheckBox}">
                                             <CheckBox.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource MultiValueConverter}">
@@ -158,7 +158,7 @@
                                                                   Margin="{StaticResource MarginLeft5}"
                                                                   HorizontalAlignment="Center"
                                                                   Command="{Binding DataContext.SetReportFindingTypeIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
-                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                   Style="{StaticResource CustomCheckBox}">
                                                                 <CheckBox.CommandParameter>
                                                                     <MultiBinding Converter="{StaticResource MultiValueConverter}">
@@ -197,7 +197,7 @@
                                                             <CheckBox Margin="{StaticResource MarginLeft5}"
                                                                   HorizontalAlignment="Center"
                                                                   Command="{Binding DataContext.SetReportSeverityIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
-                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                   Style="{StaticResource CustomCheckBox}">
                                                                 <CheckBox.CommandParameter>
                                                                     <MultiBinding Converter="{StaticResource MultiValueConverter}">
@@ -236,7 +236,7 @@
                                                             <CheckBox Margin="{StaticResource MarginLeft5}"
                                                                   HorizontalAlignment="Center"
                                                                   Command="{Binding DataContext.SetReportStatusIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
-                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                   Style="{StaticResource CustomCheckBox}">
                                                                 <CheckBox.CommandParameter>
                                                                     <MultiBinding Converter="{StaticResource MultiValueConverter}">
@@ -275,7 +275,7 @@
                                                             <CheckBox Margin="{StaticResource MarginLeft5}"
                                                                   HorizontalAlignment="Center"
                                                                   Command="{Binding DataContext.SetReportGroupIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
-                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                   Style="{StaticResource CustomCheckBox}">
                                                                 <CheckBox.CommandParameter>
                                                                     <MultiBinding Converter="{StaticResource MultiValueConverter}">
@@ -406,7 +406,7 @@
                                                                       Margin="{StaticResource MarginLeft5}"
                                                                       HorizontalAlignment="Center"
                                                                       Command="{Binding DataContext.SetReportFindingTypeIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
-                                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                      IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                       Style="{StaticResource CustomCheckBox}">
                                                                     <CheckBox.CommandParameter>
                                                                         <MultiBinding Converter="{StaticResource MultiValueConverter}">
@@ -461,7 +461,7 @@
                                                                 <CheckBox Margin="{StaticResource MarginLeft5}"
                                                                       HorizontalAlignment="Center"
                                                                       Command="{Binding DataContext.SetReportSeverityIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
-                                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                      IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                       Style="{StaticResource CustomCheckBox}">
                                                                     <CheckBox.CommandParameter>
                                                                         <MultiBinding Converter="{StaticResource MultiValueConverter}">
@@ -516,7 +516,7 @@
                                                                 <CheckBox Margin="{StaticResource MarginLeft5}"
                                                                       HorizontalAlignment="Center"
                                                                       Command="{Binding DataContext.SetReportStatusIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
-                                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                      IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                       Style="{StaticResource CustomCheckBox}">
                                                                     <CheckBox.CommandParameter>
                                                                         <MultiBinding Converter="{StaticResource MultiValueConverter}">
@@ -571,7 +571,7 @@
                                                                 <CheckBox Margin="{StaticResource MarginLeft5}"
                                                                       HorizontalAlignment="Center"
                                                                       Command="{Binding DataContext.SetReportGroupIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
-                                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                      IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                       Style="{StaticResource CustomCheckBox}">
                                                                     <CheckBox.CommandParameter>
                                                                         <MultiBinding Converter="{StaticResource MultiValueConverter}">
@@ -603,7 +603,7 @@
                             HorizontalAlignment="Left"
                             Command="{Binding GenerateAllVulnerabilityReportsCommand}"
                             Content="Launch Selected Reports" />
-                    <!--<Grid Grid.Row="1"
+                    <Grid Grid.Row="1"
                           Grid.Column="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -615,21 +615,26 @@
                                 MinWidth="{Binding ElementName=DiscardReportChangesButton, Path=ActualWidth}"
                                 Margin="0,5,2.5,0"
                                 HorizontalAlignment="Center"
-                                Content="Update Report" />
+                                Command="{Binding UpdateReportCommand}"
+                                Content="Update Report"
+                                IsEnabled="{Binding SelectedReportHasChanges}"
+                                ToolTip="Keep the changes made to the selected report's settings" />
                         <Button x:Name="DiscardReportChangesButton"
                                 Grid.Column="2"
                                 Width="Auto"
                                 Margin="2.5,5,0,0"
                                 HorizontalAlignment="Center"
-                                Content="Discard Changes" />
-                    </Grid>-->
+                                Command="{Binding DiscardReportChangesCommand}"
+                                Content="Discard Changes"
+                                IsEnabled="{Binding SelectedReportHasChanges}"
+                                ToolTip="Undo the changes made to the selected report's settings since it was selected or last updated" />
+                    </Grid>
                 </Grid>
             </TabItem>
-            <!--  TODO: Implement CM reports  -->
-            <!--<TabItem Header="Configuration Management"
+            <TabItem Header="Configuration Management"
                      Style="{StaticResource CustomMetroTabItem}">
-                <Grid Margin="5,0,5,5" />
-            </TabItem>-->
+                <local:ConfigurationReportsView />
+            </TabItem>
         </Controls:MetroAnimatedSingleRowTabControl>
     </Grid>
 </UserControl>

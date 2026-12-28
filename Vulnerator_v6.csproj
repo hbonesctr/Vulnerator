@@ -367,6 +367,11 @@
     <Compile Include="Model\BusinessLogic\Reports\PdfSummaryReportCreator.cs" />
     <Compile Include="Model\BusinessLogic\Reports\OpenXmlPortsProtocolsServicesReportCreator.cs" />
     <Compile Include="Model\BusinessLogic\Reports\ReportFindings.cs" />
+    <Compile Include="Model\BusinessLogic\Reports\ReportHosts.cs" />
+    <Compile Include="Model\BusinessLogic\Reports\OpenXmlOsBreakdownReportCreator.cs" />
+    <Compile Include="Model\BusinessLogic\Reports\OpenXmlUserBreakdownReportCreator.cs" />
+    <Compile Include="Model\BusinessLogic\Reports\WindowsAccounts.cs" />
+    <Compile Include="Model\DataAccess\ReportSettingsSnapshot.cs" />
     <Compile Include="Model\AddOns\AddOnData.cs" />
     <Compile Include="Model\AddOns\AddOnHost.cs" />
     <Compile Include="Model\AddOns\AddOnManager.cs" />
@@ -562,6 +567,9 @@
     <Compile Include="View\UI\NewsView.xaml.cs">
       <DependentUpon>NewsView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\UI\ConfigurationReportsView.xaml.cs">
+      <DependentUpon>ConfigurationReportsView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\UI\ReportingView.xaml.cs">
       <DependentUpon>ReportingView.xaml</DependentUpon>
     </Compile>
@@ -755,6 +763,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\UI\NoInternetApplication.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="View\UI\ConfigurationReportsView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

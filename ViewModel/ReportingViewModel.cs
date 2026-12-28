@@ -307,6 +307,101 @@ namespace Vulnerator.ViewModel
             }
         }
 
+        // Configuration Management tab. It keeps its own selection, so choosing a report there leaves the Vulnerabilities tab alone.
+        private ObservableCollection<RequiredReportUserSelection> _configurationReports;
+
+        public ObservableCollection<RequiredReportUserSelection> ConfigurationReports
+        {
+            get => _configurationReports;
+            set
+            {
+                if (_configurationReports != value)
+                {
+                    _configurationReports = value;
+                    RaisePropertyChanged("ConfigurationReports");
+                }
+            }
+        }
+
+        private RequiredReportUserSelection _selectedConfigurationReport;
+
+        public RequiredReportUserSelection SelectedConfigurationReport
+        {
+            get => _selectedConfigurationReport;
+            set
+            {
+                if (_selectedConfigurationReport != value)
+                {
+                    _selectedConfigurationReport = value;
+                    RaisePropertyChanged("SelectedConfigurationReport");
+                }
+            }
+        }
+
+        private ObservableCollection<ReportGroupUserSettings> _configurationReportGroupSettings;
+
+        public ObservableCollection<ReportGroupUserSettings> ConfigurationReportGroupSettings
+        {
+            get => _configurationReportGroupSettings;
+            set
+            {
+                if (_configurationReportGroupSettings != value)
+                {
+                    _configurationReportGroupSettings = value;
+                    RaisePropertyChanged("ConfigurationReportGroupSettings");
+                }
+            }
+        }
+
+        private ReportUseGlobalValueUserSettings _configurationReportUseGlobalValueUserSettings;
+
+        public ReportUseGlobalValueUserSettings ConfigurationReportUseGlobalValueUserSettings
+        {
+            get => _configurationReportUseGlobalValueUserSettings;
+            set
+            {
+                if (_configurationReportUseGlobalValueUserSettings != value)
+                {
+                    _configurationReportUseGlobalValueUserSettings = value;
+                    RaisePropertyChanged("ConfigurationReportUseGlobalValueUserSettings");
+                }
+            }
+        }
+
+        // The settings "Discard Changes" goes back to: as they were when the report was selected, or at the last "Update Report".
+        private ReportSettingsSnapshot selectedReportSnapshot;
+        private ReportSettingsSnapshot configurationReportSnapshot;
+
+        private bool _selectedReportHasChanges;
+
+        public bool SelectedReportHasChanges
+        {
+            get => _selectedReportHasChanges;
+            set
+            {
+                if (_selectedReportHasChanges != value)
+                {
+                    _selectedReportHasChanges = value;
+                    RaisePropertyChanged("SelectedReportHasChanges");
+                }
+            }
+        }
+
+        private bool _configurationReportHasChanges;
+
+        public bool ConfigurationReportHasChanges
+        {
+            get => _configurationReportHasChanges;
+            set
+            {
+                if (_configurationReportHasChanges != value)
+                {
+                    _configurationReportHasChanges = value;
+                    RaisePropertyChanged("ConfigurationReportHasChanges");
+                }
+            }
+        }
+
         public ReportingViewModel()
         {
             try
@@ -377,6 +472,12 @@ namespace Vulnerator.ViewModel
                 VulnerabilityReports = databaseContext.RequiredReportUserSelections
                     .Include(r => r.RequiredReport)
                     .Where(r => r.RequiredReport.ReportCategory.Equals("Vulnerability Management") && r.UserName.Equals(Properties.Settings.Default.ActiveUser))
+                    .OrderBy(r => r.RequiredReport.DisplayedReportName)
+                    .AsNoTracking()
+                    .ToObservableCollection();
+                ConfigurationReports = databaseContext.RequiredReportUserSelections
+                    .Include(r => r.RequiredReport)
+                    .Where(r => r.RequiredReport.ReportCategory.Equals("Configuration Management") && r.UserName.Equals(Properties.Settings.Default.ActiveUser))
                     .OrderBy(r => r.RequiredReport.DisplayedReportName)
                     .AsNoTracking()
                     .ToObservableCollection();
@@ -453,34 +554,54 @@ namespace Vulnerator.ViewModel
             try
             {
                 RequiredReportUserSelection selection = e.Argument as RequiredReportUserSelection;
-                
+                if (selection is null)
+                {
+                    selectedReportSnapshot = null;
+                    SelectedReportHasChanges = false;
+                    return;
+                }
+                selectedReportSnapshot = ReportSettingsSnapshot.Take(selection.RequiredReport_ID);
+                SelectedReportHasChanges = false;
+                LoadSelectedReportSettings(selection.RequiredReport_ID);
+            }
+            catch (Exception exception)
+            {
+                LogWriter.LogError("Unable to update the view with the selected report information.");
+                throw exception;
+            }
+        }
+
+        private void LoadSelectedReportSettings(long requiredReportId)
+        {
+            try
+            {
                 using (DatabaseContext databaseContext = new DatabaseContext())
                 {
                     SelectedReportFindingTypeSettings = databaseContext.ReportFindingTypeUserSettings
                         .Include(r => r.FindingType)
-                        .Where(r => r.RequiredReport_ID.Equals(selection.RequiredReport_ID) &&
+                        .Where(r => r.RequiredReport_ID.Equals(requiredReportId) &&
                                     r.UserName.Equals(Properties.Settings.Default.ActiveUser))
                         .AsNoTracking()
                         .ToObservableCollection();
                     SelectedReportGroupSettings = databaseContext.ReportGroupUserSettings
                         .Include(r => r.Group)
-                        .Where(r => r.RequiredReport_ID.Equals(selection.RequiredReport_ID) &&
+                        .Where(r => r.RequiredReport_ID.Equals(requiredReportId) &&
                                     r.UserName.Equals(Properties.Settings.Default.ActiveUser))
                         .AsNoTracking()
                         .ToObservableCollection();
                     SelectedReportSeveritySettings = databaseContext.ReportSeverityUserSettings
-                        .Where(r => r.RequiredReport_ID.Equals(selection.RequiredReport_ID) &&
+                        .Where(r => r.RequiredReport_ID.Equals(requiredReportId) &&
                                     r.UserName.Equals(Properties.Settings.Default.ActiveUser))
                         .AsNoTracking()
                         .ToObservableCollection();
                     SelectedReportStatusSettings = databaseContext.ReportStatusUserSettings
-                        .Where(r => r.RequiredReport_ID.Equals(selection.RequiredReport_ID) &&
+                        .Where(r => r.RequiredReport_ID.Equals(requiredReportId) &&
                                     r.UserName.Equals(Properties.Settings.Default.ActiveUser))
                         .AsNoTracking()
                         .ToObservableCollection();
                     SelectedReportRmfOverrideUserSettings = databaseContext.ReportRmfOverrideUserSettings
                         .Include(r => r.Group)
-                        .FirstOrDefault(r => r.RequiredReport_ID.Equals(selection.RequiredReport_ID) &&
+                        .FirstOrDefault(r => r.RequiredReport_ID.Equals(requiredReportId) &&
                                              r.UserName.Equals(Properties.Settings.Default.ActiveUser));
                     if (SelectedReportRmfOverrideUserSettings != null && SelectedReportRmfOverrideUserSettings.Group != null)
                     { SelectedReportRmfOverrideUserSettingsGroup = Groups.FirstOrDefault(x => x.Group_ID.Equals(SelectedReportRmfOverrideUserSettings.Group_ID)); }
@@ -488,7 +609,7 @@ namespace Vulnerator.ViewModel
                     { SelectedReportRmfOverrideUserSettingsGroup = null; }
 
                     ReportUseGlobalValueUserSettings = databaseContext.ReportUseGlobalValueUserSettings
-                        .FirstOrDefault(r => r.RequiredReport_ID.Equals(selection.RequiredReport_ID) && 
+                        .FirstOrDefault(r => r.RequiredReport_ID.Equals(requiredReportId) && 
                                              r.UserName.Equals(Properties.Settings.Default.ActiveUser));
                 }
             }
@@ -497,6 +618,108 @@ namespace Vulnerator.ViewModel
                 LogWriter.LogError("Unable to update the view with the selected report information.");
                 throw exception;
             }
+        }
+
+        public RelayCommand<object> ConfigurationReportSelectionChangedCommand => new RelayCommand<object>(ConfigurationReportSelectionChanged);
+
+        private void ConfigurationReportSelectionChanged(object parameter)
+        {
+            RequiredReportUserSelection selection = parameter as RequiredReportUserSelection;
+            RunReportSettingsWork("show the settings of the selected report", () =>
+            {
+                configurationReportSnapshot = selection is null ? null : ReportSettingsSnapshot.Take(selection.RequiredReport_ID);
+                ConfigurationReportHasChanges = false;
+                if (selection != null)
+                { LoadConfigurationReportSettings(selection.RequiredReport_ID); }
+            });
+        }
+
+        private void LoadConfigurationReportSettings(long requiredReportId)
+        {
+            using (DatabaseContext databaseContext = new DatabaseContext())
+            {
+                ConfigurationReportGroupSettings = databaseContext.ReportGroupUserSettings
+                    .Include(r => r.Group)
+                    .Where(r => r.RequiredReport_ID.Equals(requiredReportId) &&
+                                r.UserName.Equals(Properties.Settings.Default.ActiveUser))
+                    .AsNoTracking()
+                    .ToObservableCollection();
+                ConfigurationReportUseGlobalValueUserSettings = databaseContext.ReportUseGlobalValueUserSettings
+                    .AsNoTracking()
+                    .FirstOrDefault(r => r.RequiredReport_ID.Equals(requiredReportId) &&
+                                         r.UserName.Equals(Properties.Settings.Default.ActiveUser));
+            }
+        }
+
+        /// <summary>
+        /// "Update Report" keeps the changes made to the selected report's settings, "Discard Changes" undoes them. Every
+        /// tick is already saved when it is made, so a report never runs with other settings than the ones shown.
+        /// </summary>
+        public RelayCommand UpdateReportCommand => new RelayCommand(() => RunReportSettingsWork("update the report", () =>
+        {
+            if (selectedReportSnapshot != null)
+            { selectedReportSnapshot = ReportSettingsSnapshot.Take(selectedReportSnapshot.RequiredReportId); }
+            RefreshReportChanges();
+        }));
+
+        public RelayCommand DiscardReportChangesCommand => new RelayCommand(() => RunReportSettingsWork("discard the changes", () =>
+        {
+            if (selectedReportSnapshot != null)
+            {
+                selectedReportSnapshot.Restore();
+                LoadSelectedReportSettings(selectedReportSnapshot.RequiredReportId);
+            }
+            RefreshReportChanges();
+        }));
+
+        public RelayCommand UpdateConfigurationReportCommand => new RelayCommand(() => RunReportSettingsWork("update the report", () =>
+        {
+            if (configurationReportSnapshot != null)
+            { configurationReportSnapshot = ReportSettingsSnapshot.Take(configurationReportSnapshot.RequiredReportId); }
+            RefreshReportChanges();
+        }));
+
+        public RelayCommand DiscardConfigurationReportChangesCommand => new RelayCommand(() => RunReportSettingsWork("discard the changes", () =>
+        {
+            if (configurationReportSnapshot != null)
+            {
+                configurationReportSnapshot.Restore();
+                LoadConfigurationReportSettings(configurationReportSnapshot.RequiredReportId);
+            }
+            RefreshReportChanges();
+        }));
+
+        /// <summary>Runs the work in the background; a failure is logged and shown.</summary>
+        private void RunReportSettingsWork(string description, Action work)
+        {
+            BackgroundWorker worker = new BackgroundWorker();
+            worker.DoWork += (sender, e) =>
+            {
+                try
+                {
+                    work();
+                    e.Result = "Success";
+                }
+                catch (Exception exception)
+                {
+                    LogWriter.LogError($"Unable to {description}.");
+                    e.Result = exception;
+                }
+            };
+            worker.RunWorkerCompleted += ReportUpdateBackgroundWorker_RunWorkerCompleted;
+            worker.RunWorkerAsync();
+        }
+
+        /// <summary>Turns "Update Report" and "Discard Changes" on or off; called after every saved setting.</summary>
+        private void RefreshReportChanges()
+        {
+            try
+            {
+                SelectedReportHasChanges = selectedReportSnapshot != null && selectedReportSnapshot.HasChanges();
+                ConfigurationReportHasChanges = configurationReportSnapshot != null && configurationReportSnapshot.HasChanges();
+            }
+            catch (Exception exception)
+            { LogWriter.LogErrorWithDebug("Unable to check the report settings for changes.", exception); }
         }
 
         public RelayCommand<object> SetReportIsSelectedCommand => new RelayCommand<object>(SetReportIsSelected);
@@ -593,6 +816,7 @@ namespace Vulnerator.ViewModel
                     sqLiteCommand.Parameters.Add(new SQLiteParameter("IsSelected", args[1].ToString()));
                     databaseInterface.UpdateReportFindingTypeIsSelected(sqLiteCommand);
                 }
+                RefreshReportChanges();
                 e.Result = "Success";
             }
             catch (Exception exception)
@@ -645,6 +869,7 @@ namespace Vulnerator.ViewModel
                     sqLiteCommand.Parameters.Add(new SQLiteParameter("IsSelected", args[1].ToString()));
                     databaseInterface.UpdateReportGroupIsSelected(sqLiteCommand);
                 }
+                RefreshReportChanges();
                 e.Result = "Success";
             }
             catch (Exception exception)
@@ -697,6 +922,7 @@ namespace Vulnerator.ViewModel
                     sqLiteCommand.Parameters.Add(new SQLiteParameter("IsSelected", args[1].ToString()));
                     databaseInterface.UpdateReportSeverityIsSelected(sqLiteCommand);
                 }
+                RefreshReportChanges();
                 e.Result = "Success";
             }
             catch (Exception exception)
@@ -749,6 +975,7 @@ namespace Vulnerator.ViewModel
                     sqliteCommand.Parameters.Add(new SQLiteParameter("IsSelected", args[1].ToString()));
                     databaseInterface.UpdateReportStatusIsSelected(sqliteCommand);
                 }
+                RefreshReportChanges();
                 e.Result = "Success";
             }
             catch (Exception exception)
@@ -905,6 +1132,7 @@ namespace Vulnerator.ViewModel
                             sqliteCommand.Parameters.Add(new SQLiteParameter("GroupName", SelectedReportRmfOverrideUserSettingsGroup.GroupName));
                             sqliteCommand.Parameters.Add(new SQLiteParameter("RequiredReport_ID", SelectedReport.RequiredReport_ID));
                             databaseInterface.UpdateReportRmfOverrideSelectedReport(sqliteCommand);
+                            RefreshReportChanges();
                             break;
                         }
                     }
@@ -970,6 +1198,7 @@ namespace Vulnerator.ViewModel
                             sqliteCommand.Parameters.Add(new SQLiteParameter("Group_ID", DBNull.Value));
                             sqliteCommand.Parameters.Add(new SQLiteParameter("RequiredReport_ID", SelectedReport.RequiredReport_ID));
                             databaseInterface.ClearReportRmfOverrideSelectedReport(sqliteCommand);
+                            RefreshReportChanges();
                             SelectedReportRmfOverrideUserSettingsGroup = null;
                             break;
                         }
@@ -1032,12 +1261,35 @@ namespace Vulnerator.ViewModel
                     sqliteCommand.Parameters.Add(new SQLiteParameter("UserName", Properties.Settings.Default.ActiveUser));
                     databaseInterface.UpdateReportUseGlobalValueUserSettings(sqliteCommand, args[0].ToString());
                 }
+                RefreshReportChanges();
             }
             catch (Exception exception)
             {
                 string error = "The 'SetUseGlobalValue' background worker has failed.";
                 LogWriter.LogErrorWithDebug(error, exception);
             }
+        }
+
+        public RelayCommand<object> SetConfigurationUseGlobalGroupCommand => new RelayCommand<object>(SetConfigurationUseGlobalGroup);
+
+        private void SetConfigurationUseGlobalGroup(object parameter)
+        {
+            RequiredReportUserSelection report = SelectedConfigurationReport;
+            if (report is null || parameter is null)
+            { return; }
+            RunReportSettingsWork("set the use global value", () =>
+            {
+                if (DatabaseBuilder.sqliteConnection.State == ConnectionState.Closed)
+                { DatabaseBuilder.sqliteConnection.Open(); }
+                using (SQLiteCommand sqliteCommand = DatabaseBuilder.sqliteConnection.CreateCommand())
+                {
+                    sqliteCommand.Parameters.Add(new SQLiteParameter("ColumnValue", parameter.ToString()));
+                    sqliteCommand.Parameters.Add(new SQLiteParameter("RequiredReport_ID", report.RequiredReport_ID));
+                    sqliteCommand.Parameters.Add(new SQLiteParameter("UserName", Properties.Settings.Default.ActiveUser));
+                    databaseInterface.UpdateReportUseGlobalValueUserSettings(sqliteCommand, "UseGlobalGroupValue");
+                }
+                RefreshReportChanges();
+            });
         }
 
         public RelayCommand<object> GenerateSingleVulnerabilityReportCommand => new RelayCommand<object>(GenerateSingleVulnerabilityReport);
@@ -1067,6 +1319,16 @@ namespace Vulnerator.ViewModel
                 GuiFeedback guiFeedback = new GuiFeedback();
                 switch (e.Argument.ToString())
                 {
+                    case "9":
+                    {
+                        e.Result = CreateSingleExcelReport(OpenXmlOsBreakdownReportCreator.ReportName, new OpenXmlOsBreakdownReportCreator().CreateOsBreakdownReport);
+                        return;
+                    }
+                    case "10":
+                    {
+                        e.Result = CreateSingleExcelReport(OpenXmlUserBreakdownReportCreator.ReportName, new OpenXmlUserBreakdownReportCreator().CreateUserBreakdownReport);
+                        return;
+                    }
                     case "1":
                     {
                         if ((bool) GetExcelReportName())
@@ -1230,16 +1492,43 @@ namespace Vulnerator.ViewModel
             }
         }
 
-        public RelayCommand GenerateAllVulnerabilityReportsCommand => new RelayCommand(GenerateAllVulnerabilityReports);
+        /// <summary>Asks for the file name and marking, then creates the report. Returns "Success" or "Cancelled".</summary>
+        private string CreateSingleExcelReport(string reportName, Func<string, string> create)
+        {
+            if (GetExcelReportName() != true)
+            { return "Cancelled"; }
+            string exportMarking = ExportMarking.Confirm(reportName);
+            if (exportMarking == null)
+            { return "Cancelled"; }
+            GuiFeedback guiFeedback = new GuiFeedback();
+            guiFeedback.SetFields($"Creating {reportName}...", "Visible", false);
+            Messenger.Default.Send(guiFeedback);
+            CreateMarkedExcelReport(saveExcelFile.FileName, exportMarking, create);
+            guiFeedback.SetFields($"{reportName} creation completed...", "Collapsed", false);
+            Messenger.Default.Send(guiFeedback);
+            return "Success";
+        }
 
-        private void GenerateAllVulnerabilityReports()
+        private static void CreateMarkedExcelReport(string fileName, string exportMarking, Func<string, string> create)
+        {
+            string result = create(fileName);
+            if (!result.Contains("successful"))
+            { throw new InvalidOperationException(result); }
+            ExportMarking.ApplyToWorkbook(fileName, exportMarking);
+        }
+
+        public RelayCommand GenerateAllVulnerabilityReportsCommand => new RelayCommand(() => GenerateAllReports(VulnerabilityReports));
+
+        public RelayCommand GenerateAllConfigurationReportsCommand => new RelayCommand(() => GenerateAllReports(ConfigurationReports));
+
+        private void GenerateAllReports(IEnumerable<RequiredReportUserSelection> reports)
         {
             try
             {
                 backgroundWorker = new BackgroundWorker();
-                backgroundWorker.DoWork += GenerateAllVulnerabilityReportsBackgroundWorker_DoWork;
+                backgroundWorker.DoWork += GenerateAllReportsBackgroundWorker_DoWork;
                 backgroundWorker.RunWorkerCompleted += GenerateReportBackgroundWorker_RunWorkerCompleted;
-                backgroundWorker.RunWorkerAsync();
+                backgroundWorker.RunWorkerAsync(reports);
                 backgroundWorker.Dispose();
             }
             catch (Exception exception)
@@ -1249,12 +1538,12 @@ namespace Vulnerator.ViewModel
             }
         }
 
-        private void GenerateAllVulnerabilityReportsBackgroundWorker_DoWork(object sender, DoWorkEventArgs e)
+        private void GenerateAllReportsBackgroundWorker_DoWork(object sender, DoWorkEventArgs e)
         {
             try
             {
                 GuiFeedback guiFeedback = new GuiFeedback();
-                guiFeedback.SetFields("Creating vulnerability reports...", "Visible", false);
+                guiFeedback.SetFields("Creating reports...", "Visible", false);
                 Messenger.Default.Send(guiFeedback);
 
                 string location = GetAllReportsSaveLocation();
@@ -1272,7 +1561,7 @@ namespace Vulnerator.ViewModel
                 }
                 string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", new CultureInfo("en-US"));
 
-                foreach (RequiredReportUserSelection report in VulnerabilityReports)
+                foreach (RequiredReportUserSelection report in (IEnumerable<RequiredReportUserSelection>)e.Argument)
                 {
                     if (report.IsReportSelected.Equals("False"))
                     {
@@ -1282,6 +1571,16 @@ namespace Vulnerator.ViewModel
                     // Dispatch on the report, not the per-user selection row (their IDs only coincide for the first user).
                     switch (report.RequiredReport_ID)
                     {
+                        case 9:
+                        {
+                            CreateMarkedExcelReport($"{location}\\OS-Breakdown_{stamp}.xlsx", exportMarking, new OpenXmlOsBreakdownReportCreator().CreateOsBreakdownReport);
+                            break;
+                        }
+                        case 10:
+                        {
+                            CreateMarkedExcelReport($"{location}\\User-Breakdown_{stamp}.xlsx", exportMarking, new OpenXmlUserBreakdownReportCreator().CreateUserBreakdownReport);
+                            break;
+                        }
                         case 1:
                         {
                             string eMASSPOAMPath = $"{location}\\eMASS-POA&M_{stamp}.xlsx";

@@ -185,8 +185,22 @@ Choose the report, the filters (finding type, severity, status, group) and expor
 * **PDF Summary** - a printable overview: totals, open findings by source and severity, results by status, STIG
   compliance, the assets with the most open findings and the most widespread open findings
 
+The **Configuration Management** tab has the reports about devices (only the group filter applies):
+
+* **OS Breakdown** - how many devices run each operating system, with their names, plus a *By Host* sheet. Devices whose
+  imports give no operating system are counted as *Not recorded*
+* **User Breakdown** - the Windows accounts ACAS / Nessus scans found on each device: local and domain accounts, disabled
+  accounts, passwords that never expire or were never changed, accounts never logged on, and the members of
+  Administrators and the other privileged groups. It needs credentialed scans with the *Windows : User management*
+  plugins; devices without them are listed as having no account data. It uses each device's newest scan with account
+  data. A blank setting means that the scan did not report it, not that it was checked
+
 Each report has its own filters; tick **Use Global Value** to use the Global ones. Generate one report with its button,
 or tick several and use **Launch Selected Reports** to save them all to one folder.
+
+Changes to a report's filters are saved as you make them. **Discard Changes** puts the selected report's filters back as
+they were when you selected it; **Update Report** keeps them, so a later **Discard Changes** goes back to that point.
+Neither changes the Global settings.
 
 Before each export you can accept or change the **marking**; it is printed in the header and footer of every sheet and
 stored in the file properties (for the PDF, at the top and bottom of every page). Turn the question off in Settings if you always use the same marking.

@@ -46,7 +46,7 @@ public static partial class MergeHardwareDriver
         host.Show();
         Thread driver = new Thread(() =>
         {
-            try { if (screen == "Rmf") RmfPage(); else Drive(); }
+            try { if (screen == "Rmf") RmfPage(); else if (screen == "Reporting") DriveReporting(); else Drive(); }
             catch (Exception exception) { Check(false, "the steps ran: " + exception); Shot("error"); }
             ui.BeginInvokeShutdown(DispatcherPriority.Send);
         });
