@@ -145,8 +145,7 @@ namespace Vulnerator.ViewModel
             }
             if (metroWindow != null)
             {
-                metroWindow.Close();
-                View.UI.LoadingScreen.OpenMainWindow();
+                View.UI.LoadingScreen.OpenMainWindow(metroWindow);
             }
         }
 

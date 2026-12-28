@@ -38,18 +38,28 @@ namespace Vulnerator.View.UI
     public sealed class LoadingScreen
     {
         private readonly object sync = new object();
+        private readonly ManualResetEventSlim shown = new ManualResetEventSlim();
         private LoadingWindow window;
         private bool closed;
 
         private LoadingScreen()
         { }
 
-        /// <summary>Creates and shows the main window, with the loading window up until it has been drawn.</summary>
-        public static void OpenMainWindow()
+        /// <summary>
+        /// Creates and shows the main window, with the loading window up until it has been drawn. A previous window is
+        /// closed once the loading window is there: with no window in between, Windows would bring another program to
+        /// the front and the loading window would open behind it.
+        /// </summary>
+        public static void OpenMainWindow(Window previous = null)
         {
             LoadingScreen loadingScreen = Show();
             try
             {
+                if (previous != null)
+                {
+                    loadingScreen.shown.Wait(TimeSpan.FromSeconds(3));
+                    previous.Close();
+                }
                 MainWindow mainWindow = new MainWindow();
                 mainWindow.ContentRendered += (sender, e) => loadingScreen.Close();
                 mainWindow.Closed += (sender, e) => loadingScreen.Close();
@@ -80,7 +90,10 @@ namespace Vulnerator.View.UI
                 thread.Start();
             }
             catch (Exception exception)
-            { LogWriter.LogErrorWithDebug("Unable to show the loading window.", exception); }
+            {
+                LogWriter.LogErrorWithDebug("Unable to show the loading window.", exception);
+                loadingScreen.shown.Set();
+            }
             return loadingScreen;
         }
 
@@ -97,10 +110,14 @@ namespace Vulnerator.View.UI
                     window = loadingWindow;
                 }
                 loadingWindow.Show();
+                shown.Set();
                 Dispatcher.Run();
             }
             catch (Exception exception)
-            { LogWriter.LogErrorWithDebug("The loading window stopped.", exception); }
+            {
+                LogWriter.LogErrorWithDebug("The loading window stopped.", exception);
+                shown.Set();
+            }
         }
 
         private void Close()

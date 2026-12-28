@@ -13,6 +13,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ControlzEx.Theming;
@@ -75,6 +76,7 @@ public static class LoadingAndThemesDriver
         ui.Invoke(new Action(() =>
         {
             uiThread = GetCurrentThreadId();
+            splash.Activate();
             Setting("Theme", "PowerShell");
             Setting("Accent", "Cobalt");
             LoadingViewModel loading = ((ViewModelLocator)app.FindResource("Locator")).Loading;
@@ -85,6 +87,7 @@ public static class LoadingAndThemesDriver
         }));
 
         step = "loading window";
+        bool inFront = GetForegroundWindow() == Get(() => new WindowInteropHelper(splash).Handle);
         Stopwatch clock = Stopwatch.StartNew();
         ui.BeginInvoke(new Action(() => ((SplashViewModel)splash.DataContext).LaunchCommand.Execute(splash)));
         IntPtr window = IntPtr.Zero;
@@ -95,6 +98,9 @@ public static class LoadingAndThemesDriver
             Console.WriteLine("Loading window after " + clock.ElapsedMilliseconds + " ms");
             uint process;
             Check(GetWindowThreadProcessId(window, out process) != uiThread, "the loading window has its own thread");
+            Thread.Sleep(500);
+            if (inFront) Check(GetForegroundWindow() == window, "the loading window takes the welcome window's place in front");
+            else Console.WriteLine("Not checked: the welcome window was not in front");
             int answers = 0, asked = 0, busy = 0;
             bool captured = false;
             while (LoadingHandle() != IntPtr.Zero && clock.Elapsed.TotalSeconds < 90)
@@ -237,6 +243,7 @@ public static class LoadingAndThemesDriver
     }
 
     private delegate bool EnumProc(IntPtr handle, IntPtr parameter);
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("kernel32.dll")] private static extern int GetCurrentThreadId();
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc callback, IntPtr parameter);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr handle, out uint process);
