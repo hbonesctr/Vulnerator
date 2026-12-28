@@ -256,10 +256,10 @@ public static class MergeHardwareDriver
     }
 
     private static ListFilterPanel FilterPanel()
-    { return Find<ListFilterPanel>(host).First(p => p.IsVisible); }
+    { return Get(() => Find<ListFilterPanel>(host).First(p => p.IsVisible)); }
 
     private static BulkProcessPanel BulkPanel()
-    { return Find<BulkProcessPanel>(host).First(p => p.IsVisible); }
+    { return Get(() => Find<BulkProcessPanel>(host).First(p => p.IsVisible)); }
 
     /// <summary>Opens both panels by their headers.</summary>
     private static void OpenPanels(string page)
@@ -502,6 +502,7 @@ public static class MergeHardwareDriver
 
     private static T Get<T>(Func<T> read)
     {
+        if (ui.CheckAccess()) return read();
         // An error in the test's own look-up belongs to the test, not to the program's error handler.
         Exception error = null;
         T value = default(T);
