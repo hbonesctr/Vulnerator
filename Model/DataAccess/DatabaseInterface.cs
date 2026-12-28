@@ -1748,7 +1748,7 @@ namespace Vulnerator.Model.DataAccess
                 DeleteGroups_IATA_StandardsMappingByGroup(sqliteCommand);
                 DeleteGroupsContactsMappingByGroup(sqliteCommand);
                 // The group's report filters
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Delete.ReportGroupUserSettingsByGroup.dml", assembly);
+                sqliteCommand.CommandText = "DELETE FROM ReportGroupUserSettings WHERE Group_ID = @Group_ID;";
                 sqliteCommand.ExecuteNonQuery();
                 // Execute DeleteGroup Command
                 sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Delete.Group.dml", assembly);

@@ -1,4 +1,0 @@
-DELETE FROM
-    ReportGroupUserSettings
-WHERE
-    Group_ID = @Group_ID;
