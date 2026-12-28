@@ -926,6 +926,9 @@ try {
         $status = (New-Object Vulnerator.Model.BusinessLogic.AcasNessusReader).ReadAcasNessusFile($scan, 'TestGroup')
         Assert-That ($status -eq 'Processed') ($name + ' imports (got "' + $status + '")')
     }
+    # A group with one host only, for the group filter.
+    [void](Invoke-Sql "INSERT INTO Groups (GroupName, GroupTier) VALUES ('OneHostGroup', 1)")
+    [void](Invoke-Sql "INSERT INTO HardwareGroups (Hardware_ID, Group_ID) SELECT H.Hardware_ID, G.Group_ID FROM Hardware H, Groups G WHERE H.DiscoveredHostName = 'winhost01' AND G.GroupName = 'OneHostGroup'")
     [void][Vulnerator.Model.DataAccess.DatabaseBuilder]::EnsureUserReportSettings()
     $osCreator = [Vulnerator.Model.BusinessLogic.Reports.OpenXmlOsBreakdownReportCreator]
     $userCreator = [Vulnerator.Model.BusinessLogic.Reports.OpenXmlUserBreakdownReportCreator]
@@ -946,10 +949,9 @@ try {
     $snapshot = [Vulnerator.Model.DataAccess.ReportSettingsSnapshot]::Take(9)
     Assert-That (-not $snapshot.HasChanges()) 'a report just selected has no changes'
     [void](Invoke-Sql "UPDATE ReportUseGlobalValueUserSettings SET UseGlobalGroupValue = 'False' WHERE RequiredReport_ID = 9 AND UserName = @u" @{ '@u' = $reportUser })
-    [void](Invoke-Sql "UPDATE ReportGroupUserSettings SET IsSelected = 'False' WHERE RequiredReport_ID = 9 AND UserName = @u AND Group_ID NOT IN (SELECT Group_ID FROM Groups WHERE GroupName = 'TestGroup')" @{ '@u' = $reportUser })
+    [void](Invoke-Sql "UPDATE ReportGroupUserSettings SET IsSelected = 'False' WHERE RequiredReport_ID = 9 AND UserName = @u AND Group_ID NOT IN (SELECT Group_ID FROM Groups WHERE GroupName = 'OneHostGroup')" @{ '@u' = $reportUser })
     $inGroup = @($osCreator::Load())
-    $expectedInGroup = [int](Get-Scalar "SELECT COUNT(DISTINCT HG.Hardware_ID) FROM HardwareGroups HG JOIN Groups G ON HG.Group_ID = G.Group_ID JOIN Hardware H ON HG.Hardware_ID = H.Hardware_ID WHERE G.GroupName = 'TestGroup'")
-    Assert-That ($inGroup.Count -eq $expectedInGroup -and $inGroup.Count -lt $hostTotal) ('the group filter keeps the hosts of the selected group (got ' + $inGroup.Count + ', expected ' + $expectedInGroup + ' of ' + $hostTotal + ')')
+    Assert-That ($inGroup.Count -eq 1 -and $inGroup[0].DiscoveredHostName -eq 'winhost01') ('the group filter keeps only the host of the selected group (got ' + $inGroup.Count + ' of ' + $hostTotal + ')')
     Assert-That ($snapshot.HasChanges()) 'changed report settings are noticed'
     $snapshot.Restore()
     $notRestored = [int](Get-Scalar "SELECT (SELECT COUNT(*) FROM ReportGroupUserSettings WHERE RequiredReport_ID = 9 AND UserName = @u AND IsSelected = 'False') + (SELECT COUNT(*) FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = 9 AND UserName = @u AND UseGlobalGroupValue = 'False')" @{ '@u' = $reportUser })
