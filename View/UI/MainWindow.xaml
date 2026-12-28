@@ -254,7 +254,7 @@
                     <controls:ProgressRing Width="30"
                                            Height="30"
                                            Margin="0"
-                                           Foreground="{DynamicResource MahApps.Colors.AccentBrush}"
+                                           Foreground="{DynamicResource MahApps.Brushes.Accent}"
                                            Visibility="{Binding ProgressRingVisibility}" />
                 </Border>
                 <StatusBar Grid.Column="1"

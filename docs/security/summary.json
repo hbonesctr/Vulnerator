@@ -1,8 +1,8 @@
 {
-  "scanned_at": "2026-12-28T19:33:13Z",
-  "version": "7.5.2-dev.40fbf3c",
-  "commit": "40fbf3c",
-  "run_url": "https://github.com/hbonesctr/Vulnerator/actions/runs/52368333748",
+  "scanned_at": "2026-12-28T19:50:15Z",
+  "version": "7.5.2-dev.aea837f",
+  "commit": "aea837f",
+  "run_url": "https://github.com/hbonesctr/Vulnerator/actions/runs/52370858201",
   "release_asset": "",
   "components": 63,
   "dependency_findings": 0,

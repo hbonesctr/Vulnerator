@@ -7,7 +7,7 @@
                       Width="385"
                       Height="209"
                       DataContext="{DynamicResource MainWindowViewModel}"
-                      GlowBrush="{DynamicResource MahApps.Colors.AccentBrush}"
+                      GlowBrush="{DynamicResource MahApps.Brushes.Accent}"
                       ResizeMode="NoResize"
                       ShowInTaskbar="False"
                       ShowTitleBar="False"

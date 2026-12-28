@@ -95,10 +95,7 @@ namespace Vulnerator.ViewModel
         { 
             try
             {
-                List<string> themes = new List<string>();
-                themes.Add("Dark");
-                themes.Add("Light");
-                return themes;
+                return ThemeCatalog.BaseThemes;
             }
             catch (Exception exception)
             {
@@ -111,7 +108,10 @@ namespace Vulnerator.ViewModel
         {
             try
             {
-                ThemeManager.Current.ChangeTheme(Application.Current, $"{Settings.Default.Theme}.{Settings.Default.Accent}");
+                Theme theme = ThemeCatalog.Get(Settings.Default.Theme, Settings.Default.Accent);
+                if (theme == null)
+                { throw new ArgumentException($"There is no theme '{Settings.Default.Theme}.{Settings.Default.Accent}'."); }
+                ThemeManager.Current.ChangeTheme(Application.Current, theme);
                 SelectedTheme = Settings.Default.Theme;
                 Accent = Settings.Default.Accent;
             }

@@ -347,6 +347,7 @@
     <Compile Include="Helper\DdlReader.cs" />
     <Compile Include="Helper\Logger.cs" />
     <Compile Include="Helper\LogWriter.cs" />
+    <Compile Include="Helper\ThemeCatalog.cs" />
     <Compile Include="Model\BusinessLogic\AcasNessusReader.cs" />
     <Compile Include="Model\BusinessLogic\AcasCsvReader.cs" />
     <Compile Include="Model\BusinessLogic\CklCreator.cs" />

@@ -49,7 +49,7 @@
 
     <!--  Window Command Button Styling  -->
     <Controls:MetroWindow.WindowButtonCommands>
-        <Controls:WindowButtonCommands Template="{DynamicResource MahApps.Metro.Templates.WindowButtonCommands.Win10}" />
+        <Controls:WindowButtonCommands Template="{DynamicResource Vulnerator.Templates.WindowButtonCommands.Win10}" />
     </Controls:MetroWindow.WindowButtonCommands>
 
     <Controls:MetroWindow.Resources>
@@ -83,7 +83,7 @@
                            Height="10"
                            Margin="5,0"
                            VerticalAlignment="Center"
-                           Fill="{DynamicResource MahApps.Colors.AccentBrush}"
+                           Fill="{DynamicResource MahApps.Brushes.Accent}"
                            ToolTip="All support files will be installed into the Vulnerator folder (minimal footprint)">
                     <Rectangle.OpacityMask>
                         <VisualBrush Visual="{IconPacks:Material Kind=InformationOutline}" />
@@ -102,7 +102,7 @@
                            Height="10"
                            Margin="5,0"
                            VerticalAlignment="Center"
-                           Fill="{DynamicResource MahApps.Colors.AccentBrush}"
+                           Fill="{DynamicResource MahApps.Brushes.Accent}"
                            ToolTip="Log files will be generated in the LocalData folder, and the user (you) gets to decide where the application database goes (perfect for sharing)">
                     <Rectangle.OpacityMask>
                         <VisualBrush Visual="{IconPacks:Material Kind=InformationOutline}" />
