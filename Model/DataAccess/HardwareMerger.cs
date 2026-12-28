@@ -36,7 +36,7 @@ namespace Vulnerator.Model.DataAccess
         private static readonly string[] SimpleTables =
         {
             "HardwareContacts", "HardwareEnumeratedWindowsGroups", "HardwareGroups", "Hardware_IP_Addresses", "Hardware_MAC_Addresses",
-            "HardwareLocations", "SoftwareHardware", "SCAP_Scores"
+            "HardwareLocations", "SoftwareHardware", "SCAP_Scores", "GroupsAssetTesting"
         };
 
         /// <summary>

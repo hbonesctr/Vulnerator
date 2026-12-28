@@ -27,8 +27,7 @@ namespace Vulnerator.Model.Entity
         [Column("AuthorizationCondition")]
         public string Condition { get; set; }
 
-        [Required]
-        public DateTime AuthorizationConditionCompletionDate { get; set; }
+        public DateTime? AuthorizationConditionCompletionDate { get; set; }
 
         [Required]
         [StringLength(5)]

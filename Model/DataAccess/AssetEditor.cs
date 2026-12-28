@@ -84,6 +84,7 @@ namespace Vulnerator.Model.DataAccess
                     "DELETE FROM HardwareContacts WHERE Hardware_ID = @Id;",
                     "DELETE FROM HardwareEnumeratedWindowsGroups WHERE Hardware_ID = @Id;",
                     "DELETE FROM HardwareGroups WHERE Hardware_ID = @Id;",
+                    "DELETE FROM GroupsAssetTesting WHERE Hardware_ID = @Id;",
                     "DELETE FROM Hardware_IP_Addresses WHERE Hardware_ID = @Id;",
                     "DELETE FROM Hardware_MAC_Addresses WHERE Hardware_ID = @Id;",
                     "DELETE FROM HardwareLocations WHERE Hardware_ID = @Id;",

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS SystemCategorization (
     InvolvesIntelligenceActivities NVARCHAR (5) NOT NULL,
     InvolvesCryptoActivities NVARCHAR (5) NOT NULL,
     InvolvesCommandAndControl NVARCHAR (5) NOT NULL,
+    InvolvesWeaponsSystem NVARCHAR (5),
     IsMilitaryCritical NVARCHAR (5) NOT NULL,
     IsBusinessInfo NVARCHAR (5) NOT NULL,
     HasExecutiveOrderProtections NVARCHAR (5) NOT NULL,

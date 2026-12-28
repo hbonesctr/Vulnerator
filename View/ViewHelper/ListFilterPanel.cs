@@ -207,6 +207,13 @@ namespace Vulnerator.View.ViewHelper
             return box;
         }
 
+        public static DatePicker Date(string label)
+        {
+            DatePicker box = new DatePicker { SelectedDate = null };
+            Prepare(box, label, "HeaderedDatePickerStyle", null);
+            return box;
+        }
+
         private static void Prepare(Control box, string label, string style, string toolTip)
         {
             TextBoxHelper.SetWatermark(box, label);

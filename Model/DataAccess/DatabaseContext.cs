@@ -41,6 +41,7 @@ namespace Vulnerator.Model.DataAccess
         public virtual DbSet<FindingType> FindingTypes { get; set; }
         public virtual DbSet<GoverningPolicy> GoverningPolicies { get; set; }
         public virtual DbSet<Group> Groups { get; set; }
+        public virtual DbSet<GroupContactTitle> GroupsContactsTitles { get; set; }
         public virtual DbSet<GroupMitigationOrConditionVulnerability> GroupsMitigationsOrConditionsVulnerabilities
         {
             get;
@@ -88,6 +89,8 @@ namespace Vulnerator.Model.DataAccess
         public virtual DbSet<SoftwareHardware> SoftwareHardwares { get; set; }
         public virtual DbSet<StepOneQuestionnaire> StepOneQuestionnaires { get; set; }
         public virtual DbSet<SystemCategorization> SystemCategorizations { get; set; }
+        public virtual DbSet<SystemCategorizationInformationType> SystemCategorizationInformationTypes { get; set; }
+        public virtual DbSet<SystemCategorizationInformationTypeImpactAdjustment> SystemCategorizationInformationTypesImpactAdjustments { get; set; }
         public virtual DbSet<TestReference> TestReferences { get; set; }
         public virtual DbSet<TestScheduleItem> TestScheduleItems { get; set; }
         public virtual DbSet<Title> Titles { get; set; }
@@ -245,7 +248,13 @@ namespace Vulnerator.Model.DataAccess
                     .MapLeftKey("Connection_ID")
                     .MapRightKey("Group_ID"));
 
-            // TODO: GroupsContactsTitles
+            modelBuilder.Entity<GroupContactTitle>().ToTable("GroupsContactsTitles");
+
+            modelBuilder.Entity<GroupContactTitle>().HasRequired(e => e.Group).WithMany(e => e.GroupsContactsTitles);
+
+            modelBuilder.Entity<GroupContactTitle>().HasRequired(e => e.Contact).WithMany(e => e.GroupsContactsTitles);
+
+            modelBuilder.Entity<GroupContactTitle>().HasRequired(e => e.Title).WithMany();
 
             modelBuilder.Entity<Group>().HasMany(e => e.IATA_Standards).WithMany(e => e.Groups)
                 .Map(e => e.ToTable("GroupsIATA_Standards")
@@ -719,7 +728,17 @@ namespace Vulnerator.Model.DataAccess
                     .MapLeftKey("SystemCategorization_ID")
                     .MapRightKey("GoverningPolicy_ID"));
 
-            // TODO: SystemCategorizationInformationTypesImpactAdjustments
+            modelBuilder.Entity<SystemCategorizationInformationType>().ToTable("SystemCategorizationInformationTypes")
+                .HasRequired(e => e.SystemCategorization).WithMany(e => e.InformationTypes);
+
+            modelBuilder.Entity<SystemCategorizationInformationType>().HasRequired(e => e.InformationType).WithMany();
+
+            modelBuilder.Entity<SystemCategorizationInformationTypeImpactAdjustment>().ToTable("SystemCategorizationInformationTypesImpactAdjustments")
+                .HasRequired(e => e.SystemCategorization).WithMany(e => e.ImpactAdjustments);
+
+            modelBuilder.Entity<SystemCategorizationInformationTypeImpactAdjustment>().HasRequired(e => e.InformationType).WithMany();
+
+            modelBuilder.Entity<SystemCategorizationInformationTypeImpactAdjustment>().HasRequired(e => e.ImpactAdjustment).WithMany();
 
             modelBuilder.Entity<SystemCategorization>().HasMany(e => e.InterconnectedSystems)
                 .WithMany(e => e.SystemCategorizations)

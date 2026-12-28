@@ -155,15 +155,15 @@
                                                                     Kind="FileDownloadOutline" />
                             </controls:HamburgerMenuIconItem.Icon>
                         </controls:HamburgerMenuIconItem>
-                        <!--<controls:HamburgerMenuIconItem Label="RMF"
+                        <controls:HamburgerMenuIconItem Label="RMF"
                                                         Tag="{StaticResource rmfView}"
-                                                        ToolTip="RMF">
+                                                        ToolTip="RMF package (Risk Management Framework)">
                             <controls:HamburgerMenuIconItem.Icon>
                                 <iconPacks:PackIconMaterial HorizontalAlignment="Center"
                                                             VerticalAlignment="Center"
                                                             Kind="FileCertificate" />
                             </controls:HamburgerMenuIconItem.Icon>
-                        </controls:HamburgerMenuIconItem>-->
+                        </controls:HamburgerMenuIconItem>
                         <controls:HamburgerMenuIconItem Label="News"
                                                         Tag="{StaticResource newsView}"
                                                         ToolTip="News">
