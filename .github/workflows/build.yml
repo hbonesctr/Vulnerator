@@ -142,7 +142,7 @@ jobs:
         timeout-minutes: 5
         run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-EntityFramework.ps1 -BinDir bin\Release'
 
-      - name: Test Merge Hardware with the mouse and keyboard
+      - name: Test Merge Hardware and the lists with check boxes (mouse and keyboard)
         shell: cmd
         timeout-minutes: 5
         run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-MergeHardware.ps1 -BinDir bin\Release'

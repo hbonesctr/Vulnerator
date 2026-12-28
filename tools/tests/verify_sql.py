@@ -26,7 +26,6 @@ KNOWN_BROKEN = {
     "Insert/SoftwareHardwarePortProtocolServiceMappingWithIds.dml": "unbalanced parentheses (upstream, asset management)",
     "Insert/BoundaryHardwareSoftwarePortProtocolServiceMappingWithIds.dml": "unbalanced parentheses (upstream, asset management)",
     "Insert/HardwareVulnerabilitySourceMapping.dml": "table Hardware_VulnerabilitySources no longer exists (upstream)",
-    "Delete/GroupContactMappingByGroup.dml": "table GroupsContacts does not exist; method has no callers",
 }
 
 

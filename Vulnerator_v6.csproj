@@ -506,6 +506,7 @@
     <Compile Include="ViewModel\ThemeViewModel.cs" />
     <Compile Include="ViewModel\UserGuideViewModel.cs" />
     <Compile Include="ViewModel\ViewModelHelper\GuiFeedback.cs" />
+    <Compile Include="ViewModel\ViewModelHelper\DeleteConfirmation.cs" />
     <Compile Include="ViewModel\ViewModelLocator.cs" />
     <Compile Include="ViewModel\VulnerabilityViewModel.cs" />
     <Compile Include="View\Converter\BooleanToCheckboxConverter.cs" />
@@ -893,6 +894,8 @@
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\Hardware.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\AcasVulnerabilitiesMappedToUnknownVersion.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\Group.dml" />
+    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\GroupConnectedSystemByGroup.dml" />
+    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\ReportGroupUserSettingsByGroup.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\GroupIATA_StandardMappingByGroup.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\GroupCCI_MappingByGroup.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\GroupConnectionMappingByGroup.dml" />

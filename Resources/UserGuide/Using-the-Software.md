@@ -122,6 +122,10 @@ to sort. Your choice is remembered.
   one on its own line; each becomes its own software entry, and the host's operating system shows them on one line
   ("A / B"). Entries combined by an earlier version: choose **Split Combined Entries** on the Software tab.
 
+* **Deleting several at once:** in the Groups, Software, Findings and Group Mitigations lists, tick the rows and choose
+  **Delete Selected ...**. With nothing ticked, the highlighted row is deleted. Vulnerator lists what will be deleted
+  and asks first.
+
 ## Reporting
 
 Choose the report, the filters (finding type, severity, status, group) and export:

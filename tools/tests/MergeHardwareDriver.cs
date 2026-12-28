@@ -1,4 +1,4 @@
-// Used by Test-MergeHardware.ps1 (compiled with the C# 5 compiler of Windows PowerShell 5.1).
+// Clicks through Merge Hardware and the other lists with check boxes. Used by Test-MergeHardware.ps1 (compiled with the C# 5 compiler of Windows PowerShell 5.1).
 using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
@@ -109,6 +109,102 @@ public static class MergeHardwareDriver
         Check(Ticked(window) <= 1 && !Get(() => Buttons(window, "Merge").First().IsEnabled), "with nothing ticked, Merge stays off (" + Ticked(window) + " ticked)");
         Click(Get(() => (FrameworkElement)Buttons(window, "Cancel").First()));
         Check(!Get(() => window.IsVisible) && Rows() == 3, "Cancel changes nothing");
+
+        // 4. The other lists with check boxes: Delete acts on the ticked rows, not the highlighted one, after asking.
+        Sql("INSERT INTO Groups (GroupName, GroupTier) SELECT 'Tick group ' || value, 1 FROM (SELECT 1 AS value UNION SELECT 2 UNION SELECT 3)");
+        Sql("INSERT INTO HardwareGroups (Hardware_ID, Group_ID) SELECT (SELECT MIN(Hardware_ID) FROM Hardware), Group_ID FROM Groups WHERE GroupName LIKE 'Tick group%'");
+        Sql("INSERT INTO Software (DiscoveredSoftwareName, DisplayedSoftwareName) SELECT 'Tick program ' || value, 'Tick program ' || value FROM (SELECT 1 AS value UNION SELECT 2 UNION SELECT 3)");
+        Sql("INSERT INTO MitigationsOrConditions (MitigationOrCondition_ID, IsApproved, CreatedOn) VALUES (9001, 'False', " + DateTime.Today.Ticks + "), (9002, 'False', " + DateTime.Today.Ticks + ")");
+        Sql("INSERT INTO GroupsMitigationsOrConditionsVulnerabilities (Group_ID, MitigationOrCondition_ID, Vulnerability_ID) SELECT (SELECT MIN(Group_ID) FROM Groups), 9001, Vulnerability_ID FROM Vulnerabilities ORDER BY Vulnerability_ID LIMIT 2");
+        Sql("INSERT INTO GroupsMitigationsOrConditionsVulnerabilities (Group_ID, MitigationOrCondition_ID, Vulnerability_ID) SELECT (SELECT MIN(Group_ID) FROM Groups), 9002, MAX(Vulnerability_ID) FROM Vulnerabilities");
+        Show(() => new Vulnerator.View.UI.ConfigurationManagement.Tabs.Groups(), null);
+        DeleteTicked("Group", "Group_ID", "Groups", "Delete Selected Group", new[] { 1, 2 }, 3, 2);
+        Check(Count("SELECT COUNT(*) FROM HardwareGroups WHERE Group_ID NOT IN (SELECT Group_ID FROM Groups)") == 0, "no hardware link to a deleted group is left");
+        Show(() => new Vulnerator.View.UI.ConfigurationManagement.Tabs.Software(), null);
+        DeleteTicked("Software", "Software_ID", "Software", "Delete Selected Software", new[] { 0, 1 }, 2, 2);
+        Show(() => new Vulnerator.View.UI.VulnerabilityManagementView(), "Findings");
+        DeleteTicked("UniqueFinding", "UniqueFinding_ID", "UniqueFindings", "Delete Selected Finding", new[] { 0, 1 }, 2, 2);
+        Show(null, "Group Mitigations");
+        // The first row's mitigation covers two vulnerabilities: both rows go.
+        DeleteTicked("GroupMitigationOrConditionVulnerability", "GroupMitigationOrConditionVulnerability_ID", "GroupsMitigationsOrConditionsVulnerabilities", "Delete Selected Mitigation", new[] { 0 }, 2, 2);
+        Check(Count("SELECT COUNT(*) FROM MitigationsOrConditions WHERE MitigationOrCondition_ID = 9001") == 0 && Count("SELECT COUNT(*) FROM MitigationsOrConditions WHERE MitigationOrCondition_ID = 9002") == 1, "only the ticked row's mitigation is deleted");
+    }
+
+    private static void Show(Func<object> create, string tab)
+    {
+        if (create != null) Get(() => host.Content = create());
+        Thread.Sleep(2500);
+        if (tab == null) return;
+        Get<object>(() => { Find<TabItem>(host).First(t => (t.Header as string) == tab).IsSelected = true; return null; });
+        Thread.Sleep(1500);
+    }
+
+    /// <summary>Ticks rows, highlights another, and deletes: No keeps everything, Yes deletes the ticked rows only.</summary>
+    private static void DeleteTicked(string entity, string idProperty, string table, string button, int[] tick, int highlight, int expected)
+    {
+        DataGrid grid = Get(() => Find<DataGrid>(host).First(g => g.IsVisible && g.Items.Count > highlight && Entity(g.Items[0]) == entity));
+        foreach (int index in tick)
+        {
+            int row = index;
+            Click(Get(() => (FrameworkElement)Find<CheckBox>((DependencyObject)grid.ItemContainerGenerator.ContainerFromIndex(row)).First()));
+        }
+        Click(Get(() => (FrameworkElement)Find<DataGridCell>((DependencyObject)grid.ItemContainerGenerator.ContainerFromIndex(highlight)).Skip(1).First()));
+        Func<int, long> id = row => Get(() => Convert.ToInt64(grid.Items[row].GetType().GetProperty(idProperty).GetValue(grid.Items[row], null)));
+        long kept = id(highlight);
+        List<long> ticked = tick.Select(id).ToList();
+        long before = Count("SELECT COUNT(*) FROM " + table);
+        Shot("delete-" + table);
+
+        Click(Get(() => (FrameworkElement)Buttons(host, button).First(b => b.IsVisible)));
+        string question = Answer(7);
+        Check(question != null && question.Contains("Delete " + expected + " "), button + " asks first, with the number of rows (" + question + ")");
+        Check(Count("SELECT COUNT(*) FROM " + table) == before, button + ": No deletes nothing");
+        Click(Get(() => (FrameworkElement)Buttons(host, button).First(b => b.IsVisible)));
+        Answer(6);
+        for (int i = 0; i < 60 && Count("SELECT COUNT(*) FROM " + table) != before - expected; i++) Thread.Sleep(100);
+        Thread.Sleep(1500);
+        CloseMessage(button);
+        long after = Count("SELECT COUNT(*) FROM " + table);
+        long left = Count("SELECT COUNT(*) FROM " + table + " WHERE " + idProperty + " IN (" + string.Join(",", ticked) + ")");
+        long keptRows = Count("SELECT COUNT(*) FROM " + table + " WHERE " + idProperty + " = " + kept);
+        Check(after == before - expected && left == 0 && keptRows == 1, button + " deletes the ticked rows and keeps the highlighted one (" + before + " -> " + after + ", ticked left " + left + ", highlighted " + keptRows + ")");
+        Shot("deleted-" + table);
+    }
+
+    private static string Entity(object item)
+    { return item.GetType().Name; }
+
+    /// <summary>Answers the open message box (6 = Yes, 7 = No) and returns its text; null when none appears.</summary>
+    private static string Answer(int button)
+    {
+        for (int i = 0; i < 30; i++)
+        {
+            string text = null;
+            foreach (KeyValuePair<IntPtr, string> message in Messages())
+            {
+                text = message.Value;
+                PostMessage(message.Key, 0x0111, new IntPtr(button), IntPtr.Zero);
+            }
+            if (text != null) { Thread.Sleep(500); return text; }
+            Thread.Sleep(100);
+        }
+        return null;
+    }
+
+    private static long Count(string sql)
+    { return Convert.ToInt64(Sql(sql)); }
+
+    private static object Sql(string sql)
+    {
+        using (SQLiteConnection connection = new SQLiteConnection(DatabaseBuilder.databaseConnection))
+        {
+            connection.Open();
+            using (SQLiteCommand command = connection.CreateCommand())
+            {
+                command.CommandText = sql;
+                return command.ExecuteScalar();
+            }
+        }
     }
 
     private static MergeHardwareWindow Open()
@@ -159,17 +255,7 @@ public static class MergeHardwareDriver
     }
 
     private static long Rows()
-    {
-        using (SQLiteConnection connection = new SQLiteConnection(DatabaseBuilder.databaseConnection))
-        {
-            connection.Open();
-            using (SQLiteCommand command = connection.CreateCommand())
-            {
-                command.CommandText = "SELECT COUNT(*) FROM Hardware";
-                return Convert.ToInt64(command.ExecuteScalar());
-            }
-        }
-    }
+    { return Count("SELECT COUNT(*) FROM Hardware"); }
 
     private static DataGridRow Row(Window window, int index)
     {
@@ -254,6 +340,18 @@ public static class MergeHardwareDriver
     /// <summary>A message box is a failure here: report its text and close it.</summary>
     private static void CloseMessage(string step)
     {
+        foreach (KeyValuePair<IntPtr, string> message in Messages())
+        {
+            Check(false, step + " without a message (" + message.Value + ")");
+            Shot("message");
+            PostMessage(message.Key, 0x0010, IntPtr.Zero, IntPtr.Zero);
+        }
+    }
+
+    /// <summary>The message boxes this program shows, with their text.</summary>
+    private static List<KeyValuePair<IntPtr, string>> Messages()
+    {
+        List<KeyValuePair<IntPtr, string>> found = new List<KeyValuePair<IntPtr, string>>();
         EnumWindows((handle, parameter) =>
         {
             uint process;
@@ -269,11 +367,10 @@ public static class MergeHardwareDriver
                 text.Append(part).Append(" | ");
                 return true;
             }, IntPtr.Zero);
-            Check(false, step + " without a message (" + text + ")");
-            Shot("message");
-            PostMessage(handle, 0x0010, IntPtr.Zero, IntPtr.Zero);
+            found.Add(new KeyValuePair<IntPtr, string>(handle, text.ToString()));
             return true;
         }, IntPtr.Zero);
+        return found;
     }
 
     private static void Shot(string name)

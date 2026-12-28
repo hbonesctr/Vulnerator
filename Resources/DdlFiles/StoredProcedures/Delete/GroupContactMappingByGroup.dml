@@ -1,4 +1,4 @@
-﻿DELETE FROM
-    GroupsContacts
+DELETE FROM
+    GroupsContactsTitles
 WHERE
     Group_ID = @Group_ID;

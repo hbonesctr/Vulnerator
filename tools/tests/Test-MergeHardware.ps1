@@ -1,6 +1,6 @@
 # Drives Configuration Management > Hardware > Merge Hardware the way a user does: shows the real Hardware tab with the
 # application's styles, clicks with the real mouse, types in Find, merges, and checks the database and the list.
-# Any unexpected error or message box fails the test.
+# Then ticks and deletes in the Groups, Software, Findings and Group Mitigations lists. Any unexpected error or message box fails the test.
 #
 # Windows PowerShell 5.1, 64-bit, in a desktop session. Pure ASCII; no PowerShell 7 syntax.
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-MergeHardware.ps1 -BinDir bin\Release [-OutDir <screenshots>]
@@ -92,7 +92,7 @@ public static class ProgramFolder
     }
     foreach ($failure in $failures) { Fail $failure }
     if ($failures.Count) { exit 1 }
-    Write-Host 'Merge Hardware works with the mouse and keyboard.'
+    Write-Host 'Merge Hardware and the lists with check boxes work with the mouse and keyboard.'
     exit 0
 }
 catch {
