@@ -38,7 +38,6 @@ namespace Vulnerator.ViewModel
         private Microsoft.Win32.SaveFileDialog savePdfFile;
         private DatabaseInterface databaseInterface = new DatabaseInterface();
         public static Stopwatch stopWatch = new Stopwatch();
-        public static Stopwatch fileStopWatch = new Stopwatch();
 
         private string _overrideLabel;
 
@@ -1498,36 +1497,6 @@ namespace Vulnerator.ViewModel
             }
         }
 
-        private string CreateExcelReports()
-        {
-            LogWriter.LogStatusUpdate($"Begin creation of '{saveExcelFile.FileName}'.");
-            fileStopWatch.Start();
-            OpenXmlReportCreator openXmlReportCreator = new OpenXmlReportCreator();
-            if (!openXmlReportCreator.CreateExcelReport(saveExcelFile.FileName).Contains("successful"))
-            {
-                LogWriter.LogError($"Creation of '{saveExcelFile.FileName}' failed; Elapsed time: '{fileStopWatch.Elapsed.ToString()}'");
-                fileStopWatch.Stop();
-                fileStopWatch.Reset();
-                return "Excel report creation error; see log for details";
-            }
-            else
-            {
-                LogWriter.LogStatusUpdate($"'{saveExcelFile.FileName}' created successfully; Elapsed time: {fileStopWatch.Elapsed.ToString()}");
-                fileStopWatch.Stop();
-                fileStopWatch.Reset();
-                return "Excel report created successfully";
-            }
-        }
-
-        // TODO: Implement this in the correct method for the reworked reporting structure
-        // private bool PdfReportIsRequired()
-        // {
-        //     if (bool.Parse(ConfigAlter.ReadSettingsFromDictionary("cbPdfSum")))
-        //     { return true; }
-        //     else
-        //     { return false; }
-        // }
-
         private bool? GetPdfReportName()
         {
             try
@@ -1546,27 +1515,6 @@ namespace Vulnerator.ViewModel
                 string error = "Unable to get the PDF report name.";
                 LogWriter.LogErrorWithDebug(error, exception);
                 return null;
-            }
-        }
-
-        private string CreatePdfReport()
-        {
-            LogWriter.LogStatusUpdate("Begin creation of " + savePdfFile.FileName);
-            fileStopWatch.Start();
-            PdfReportCreator pdfReportCreator = new PdfReportCreator();
-            if (!pdfReportCreator.PdfWriter(savePdfFile.FileName.ToString(), string.Empty).Equals("Success"))
-            {
-                LogWriter.LogError($"Creation of '{savePdfFile.FileName}' failed; Elapsed time: {fileStopWatch.Elapsed.ToString()}");
-                fileStopWatch.Stop();
-                fileStopWatch.Reset();
-                return "PDF report creation error; see log for details";
-            }
-            else
-            {
-                LogWriter.LogStatusUpdate($"'{savePdfFile.FileName}' created successfully; Elapsed time: {fileStopWatch.Elapsed.ToString()}");
-                fileStopWatch.Stop();
-                fileStopWatch.Reset();
-                return "PDF summary created successfully";
             }
         }
     }
