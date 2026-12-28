@@ -930,6 +930,47 @@ try {
     [void][Vulnerator.Model.DataAccess.DatabaseBuilder]::EnsureUserReportSettings()
     $again = [int](Get-Scalar 'SELECT COUNT(*) FROM RequiredReportUserSelections WHERE UserName = @u' @{ '@u' = 'second-user' })
     Assert-That ($again -eq $reportsAfter) ('creating report settings twice adds nothing (got ' + $again + ')')
+
+    # --- Report filter values from the database are data, never SQL -----------------------------------
+    $findingsOf = { @([Vulnerator.Model.BusinessLogic.Reports.ReportFindings]::Load('STIG Details', [string[]]@('CKL', 'XCCDF'))).Count }
+    $rowsBefore = & $findingsOf
+    $setStatus = "UPDATE ReportStatusUserSettings SET Status = @new WHERE Status = @old AND UserName = 'second-user'"
+    # Contains a quote and the text the report code searches for when it adds the filters.
+    $oddValue = "It's a GROUP BY test"
+    [void](Invoke-Sql $setStatus @{ '@new' = $oddValue; '@old' = 'Error' })
+    $rowsOdd = & $findingsOf
+    Assert-That ($rowsBefore -ge 3 -and $rowsOdd -gt 0 -and $rowsOdd -le $rowsBefore) ('a filter value with a quote does not break the report (got ' + $rowsBefore + ' -> ' + $rowsOdd + ' rows)')
+    $oddResults = @(
+        (New-Object Vulnerator.Model.BusinessLogic.Reports.OpenXmlEmassPoamReportCreator).CreateEmassPoam((Join-Path $workDir 'odd-poam.xlsx')),
+        (New-Object Vulnerator.Model.BusinessLogic.Reports.OpenXmlRiskAssessmentReportCreator).CreateRiskAssessmentReport((Join-Path $workDir 'odd-rar.xlsx')),
+        (New-Object Vulnerator.Model.BusinessLogic.Reports.OpenXmlStigDiscrepanciesReportCreator).CreateDiscrepanciesReport((Join-Path $workDir 'odd-disc.xlsx')))
+    Assert-That (@($oddResults | Where-Object { $_ -like '*successful*' }).Count -eq 3) ('POA&M, Risk Assessment and Discrepancies run with that value (got "' + ($oddResults -join '", "') + '")')
+    # Only one status stays selected, and it tries to widen the filter to every finding.
+    [void](Invoke-Sql "UPDATE ReportStatusUserSettings SET IsSelected = 'False' WHERE UserName = 'second-user' AND Status <> @odd" @{ '@odd' = $oddValue })
+    [void](Invoke-Sql $setStatus @{ '@new' = "x') OR ('1'='1"; '@old' = $oddValue })
+    $rowsInjected = & $findingsOf
+    Assert-That ($rowsInjected -eq 0) ('SQL in a filter value is not run (got ' + $rowsInjected + ' rows)')
+
+    # The Reporting screen's "Use Global Value" boxes: the check box name is the column that is saved.
+    $setGlobal = {
+        param($column)
+        $connection = [Vulnerator.Model.DataAccess.DatabaseBuilder]::sqliteConnection
+        if ($connection.State -ne 'Open') { $connection.Open() }
+        $command = $connection.CreateCommand()
+        try {
+            [void]$command.Parameters.AddWithValue('ColumnValue', 'False')
+            [void]$command.Parameters.AddWithValue('RequiredReport_ID', 2)
+            [void]$command.Parameters.AddWithValue('UserName', 'second-user')
+            (New-Object Vulnerator.Model.DataAccess.DatabaseInterface).UpdateReportUseGlobalValueUserSettings($command, $column)
+            return $true
+        }
+        catch { return $false }
+        finally { $command.Dispose(); $connection.Close() }
+    }
+    $boxes = @([regex]::Matches([System.IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\..\View\UI\ReportingView.xaml')), 'x:Name="(UseGlobal\w+)"') | ForEach-Object { $_.Groups[1].Value })
+    $notSaved = @($boxes | Where-Object { -not (& $setGlobal $_) -or [string](Get-Scalar ('SELECT ' + $_ + " FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = 2 AND UserName = 'second-user'")) -ne 'False' })
+    Assert-That ($boxes.Count -eq 5 -and $notSaved.Count -eq 0) ('every "Use Global Value" box is saved (' + $boxes.Count + ' boxes; not saved: ' + ($notSaved -join ', ') + ')')
+    Assert-That (-not (& $setGlobal "UserName = 'x', UseGlobalGroupValue")) 'a name that is not a "Use Global Value" setting is refused'
 }
 catch {
     $script:failures.Add('Unhandled error: ' + $_.Exception.ToString())
