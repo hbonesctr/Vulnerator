@@ -14,91 +14,91 @@ namespace Vulnerator.Model.DataAccess
         public static void UpdateHardware(IEnumerable<long> hardwareIds, Entity.Hardware changes, long? lifecycleStatusId, long? addGroupId, long? removeGroupId)
         {
             RequireDifferent(addGroupId, removeGroupId, "group");
-            ForEach(hardwareIds,
-                "UPDATE Hardware SET Role = COALESCE(@Role, Role), Manufacturer = COALESCE(@Manufacturer, Manufacturer), " +
-                "ModelNumber = COALESCE(@ModelNumber, ModelNumber), IsVirtualServer = COALESCE(@IsVirtualServer, IsVirtualServer), " +
-                "IsIA_Enabled = COALESCE(@IsIA_Enabled, IsIA_Enabled), LifecycleStatus_ID = COALESCE(@LifecycleStatus_ID, LifecycleStatus_ID) " +
-                "WHERE Hardware_ID = @Id; " +
-                "INSERT INTO HardwareGroups (Hardware_ID, Group_ID) SELECT @Id, @AddGroup WHERE @AddGroup IS NOT NULL; " +
-                "DELETE FROM HardwareGroups WHERE Hardware_ID = @Id AND Group_ID = @RemoveGroup;",
-                command =>
-                {
-                    Add(command, "@Role", changes.Role);
-                    Add(command, "@Manufacturer", changes.Manufacturer);
-                    Add(command, "@ModelNumber", changes.ModelNumber);
-                    Add(command, "@IsVirtualServer", changes.IsVirtualServer);
-                    Add(command, "@IsIA_Enabled", changes.IsIA_Enabled);
-                    Add(command, "@LifecycleStatus_ID", lifecycleStatusId);
-                    Add(command, "@AddGroup", addGroupId);
-                    Add(command, "@RemoveGroup", removeGroupId);
-                });
+            ForEach(hardwareIds, command =>
+            {
+                command.CommandText =
+                    "UPDATE Hardware SET Role = COALESCE(@Role, Role), Manufacturer = COALESCE(@Manufacturer, Manufacturer), " +
+                    "ModelNumber = COALESCE(@ModelNumber, ModelNumber), IsVirtualServer = COALESCE(@IsVirtualServer, IsVirtualServer), " +
+                    "IsIA_Enabled = COALESCE(@IsIA_Enabled, IsIA_Enabled), LifecycleStatus_ID = COALESCE(@LifecycleStatus_ID, LifecycleStatus_ID) " +
+                    "WHERE Hardware_ID = @Id; " +
+                    "INSERT INTO HardwareGroups (Hardware_ID, Group_ID) SELECT @Id, @AddGroup WHERE @AddGroup IS NOT NULL; " +
+                    "DELETE FROM HardwareGroups WHERE Hardware_ID = @Id AND Group_ID = @RemoveGroup;";
+                Add(command, "@Role", changes.Role);
+                Add(command, "@Manufacturer", changes.Manufacturer);
+                Add(command, "@ModelNumber", changes.ModelNumber);
+                Add(command, "@IsVirtualServer", changes.IsVirtualServer);
+                Add(command, "@IsIA_Enabled", changes.IsIA_Enabled);
+                Add(command, "@LifecycleStatus_ID", lifecycleStatusId);
+                Add(command, "@AddGroup", addGroupId);
+                Add(command, "@RemoveGroup", removeGroupId);
+            });
         }
 
         /// <summary>Uses the function, DADMS disposition, baseline approver and yes / no fields of <paramref name="changes"/>.</summary>
         public static void UpdateSoftware(IEnumerable<long> softwareIds, Entity.Software changes, long? addHardwareId, long? removeHardwareId)
         {
             RequireDifferent(addHardwareId, removeHardwareId, "hardware");
-            ForEach(softwareIds,
-                "UPDATE Software SET SoftwareFunction = COALESCE(@SoftwareFunction, SoftwareFunction), " +
-                "DADMS_Disposition = COALESCE(@DADMS_Disposition, DADMS_Disposition), HasCustomCode = COALESCE(@HasCustomCode, HasCustomCode), " +
-                "IA_OrIA_Enabled = COALESCE(@IA_OrIA_Enabled, IA_OrIA_Enabled), IsOS_OrFirmware = COALESCE(@IsOS_OrFirmware, IsOS_OrFirmware), " +
-                "FAM_Accepted = COALESCE(@FAM_Accepted, FAM_Accepted), ExternallyAuthorized = COALESCE(@ExternallyAuthorized, ExternallyAuthorized), " +
-                "ReportInAccreditationGlobal = COALESCE(@ReportInAccreditationGlobal, ReportInAccreditationGlobal), " +
-                "ApprovedForBaselineGlobal = COALESCE(@ApprovedForBaselineGlobal, ApprovedForBaselineGlobal), " +
-                "BaselineApproverGlobal = COALESCE(@BaselineApproverGlobal, BaselineApproverGlobal) WHERE Software_ID = @Id; " +
-                "INSERT INTO SoftwareHardware (Hardware_ID, Software_ID) SELECT @AddHardware, @Id WHERE @AddHardware IS NOT NULL; " +
-                "DELETE FROM SoftwareHardware WHERE Software_ID = @Id AND Hardware_ID = @RemoveHardware;",
-                command =>
-                {
-                    Add(command, "@SoftwareFunction", changes.SoftwareFunction);
-                    Add(command, "@DADMS_Disposition", changes.DADMS_Disposition);
-                    Add(command, "@HasCustomCode", changes.HasCustomCode);
-                    Add(command, "@IA_OrIA_Enabled", changes.IA_OrIA_Enabled);
-                    Add(command, "@IsOS_OrFirmware", changes.IsOS_OrFirmware);
-                    Add(command, "@FAM_Accepted", changes.FAM_Accepted);
-                    Add(command, "@ExternallyAuthorized", changes.ExternallyAuthorized);
-                    Add(command, "@ReportInAccreditationGlobal", changes.ReportInAccreditationGlobal);
-                    Add(command, "@ApprovedForBaselineGlobal", changes.ApprovedForBaselineGlobal);
-                    Add(command, "@BaselineApproverGlobal", changes.BaselineApproverGlobal);
-                    Add(command, "@AddHardware", addHardwareId);
-                    Add(command, "@RemoveHardware", removeHardwareId);
-                });
+            ForEach(softwareIds, command =>
+            {
+                command.CommandText =
+                    "UPDATE Software SET SoftwareFunction = COALESCE(@SoftwareFunction, SoftwareFunction), " +
+                    "DADMS_Disposition = COALESCE(@DADMS_Disposition, DADMS_Disposition), HasCustomCode = COALESCE(@HasCustomCode, HasCustomCode), " +
+                    "IA_OrIA_Enabled = COALESCE(@IA_OrIA_Enabled, IA_OrIA_Enabled), IsOS_OrFirmware = COALESCE(@IsOS_OrFirmware, IsOS_OrFirmware), " +
+                    "FAM_Accepted = COALESCE(@FAM_Accepted, FAM_Accepted), ExternallyAuthorized = COALESCE(@ExternallyAuthorized, ExternallyAuthorized), " +
+                    "ReportInAccreditationGlobal = COALESCE(@ReportInAccreditationGlobal, ReportInAccreditationGlobal), " +
+                    "ApprovedForBaselineGlobal = COALESCE(@ApprovedForBaselineGlobal, ApprovedForBaselineGlobal), " +
+                    "BaselineApproverGlobal = COALESCE(@BaselineApproverGlobal, BaselineApproverGlobal) WHERE Software_ID = @Id; " +
+                    "INSERT INTO SoftwareHardware (Hardware_ID, Software_ID) SELECT @AddHardware, @Id WHERE @AddHardware IS NOT NULL; " +
+                    "DELETE FROM SoftwareHardware WHERE Software_ID = @Id AND Hardware_ID = @RemoveHardware;";
+                Add(command, "@SoftwareFunction", changes.SoftwareFunction);
+                Add(command, "@DADMS_Disposition", changes.DADMS_Disposition);
+                Add(command, "@HasCustomCode", changes.HasCustomCode);
+                Add(command, "@IA_OrIA_Enabled", changes.IA_OrIA_Enabled);
+                Add(command, "@IsOS_OrFirmware", changes.IsOS_OrFirmware);
+                Add(command, "@FAM_Accepted", changes.FAM_Accepted);
+                Add(command, "@ExternallyAuthorized", changes.ExternallyAuthorized);
+                Add(command, "@ReportInAccreditationGlobal", changes.ReportInAccreditationGlobal);
+                Add(command, "@ApprovedForBaselineGlobal", changes.ApprovedForBaselineGlobal);
+                Add(command, "@BaselineApproverGlobal", changes.BaselineApproverGlobal);
+                Add(command, "@AddHardware", addHardwareId);
+                Add(command, "@RemoveHardware", removeHardwareId);
+            });
         }
 
         public static void UpdateGroups(IEnumerable<long> groupIds, long? tier, string isAccreditation, string isPlatform, long? addHardwareId, long? removeHardwareId)
         {
             RequireDifferent(addHardwareId, removeHardwareId, "hardware");
-            ForEach(groupIds,
-                "UPDATE Groups SET GroupTier = COALESCE(@Tier, GroupTier), IsAccreditation = COALESCE(@IsAccreditation, IsAccreditation), " +
-                "IsPlatform = COALESCE(@IsPlatform, IsPlatform) WHERE Group_ID = @Id; " +
-                "INSERT INTO HardwareGroups (Hardware_ID, Group_ID) SELECT @AddHardware, @Id WHERE @AddHardware IS NOT NULL; " +
-                "DELETE FROM HardwareGroups WHERE Group_ID = @Id AND Hardware_ID = @RemoveHardware;",
-                command =>
-                {
-                    Add(command, "@Tier", tier);
-                    Add(command, "@IsAccreditation", isAccreditation);
-                    Add(command, "@IsPlatform", isPlatform);
-                    Add(command, "@AddHardware", addHardwareId);
-                    Add(command, "@RemoveHardware", removeHardwareId);
-                });
+            ForEach(groupIds, command =>
+            {
+                command.CommandText =
+                    "UPDATE Groups SET GroupTier = COALESCE(@Tier, GroupTier), IsAccreditation = COALESCE(@IsAccreditation, IsAccreditation), " +
+                    "IsPlatform = COALESCE(@IsPlatform, IsPlatform) WHERE Group_ID = @Id; " +
+                    "INSERT INTO HardwareGroups (Hardware_ID, Group_ID) SELECT @AddHardware, @Id WHERE @AddHardware IS NOT NULL; " +
+                    "DELETE FROM HardwareGroups WHERE Group_ID = @Id AND Hardware_ID = @RemoveHardware;";
+                Add(command, "@Tier", tier);
+                Add(command, "@IsAccreditation", isAccreditation);
+                Add(command, "@IsPlatform", isPlatform);
+                Add(command, "@AddHardware", addHardwareId);
+                Add(command, "@RemoveHardware", removeHardwareId);
+            });
         }
 
         public static void UpdatePortsProtocolsServices(IEnumerable<long> ids, string serviceName, string acronym)
         {
-            ForEach(ids,
-                "UPDATE PortsProtocolsServices SET DisplayedServiceName = COALESCE(@Name, DisplayedServiceName), " +
-                "ServiceAcronym = COALESCE(@Acronym, ServiceAcronym) WHERE PortProtocolService_ID = @Id;",
-                command =>
-                {
-                    Add(command, "@Name", serviceName);
-                    Add(command, "@Acronym", acronym);
-                });
+            ForEach(ids, command =>
+            {
+                command.CommandText =
+                    "UPDATE PortsProtocolsServices SET DisplayedServiceName = COALESCE(@Name, DisplayedServiceName), " +
+                    "ServiceAcronym = COALESCE(@Acronym, ServiceAcronym) WHERE PortProtocolService_ID = @Id;";
+                Add(command, "@Name", serviceName);
+                Add(command, "@Acronym", acronym);
+            });
         }
 
         /// <summary>Removes ports / protocols / services with their host links (a later scan adds them back if still seen).</summary>
         public static void DeletePortsProtocolsServices(IEnumerable<long> ids)
         {
-            ForEach(ids,
+            ForEach(ids, command => command.CommandText =
                 "DELETE FROM PortProtocolServiceEvidence WHERE HardwarePortProtocolService_ID IN " +
                 "(SELECT HardwarePortProtocolService_ID FROM HardwarePortsProtocolsServices WHERE PortProtocolService_ID = @Id); " +
                 "DELETE FROM HardwareSoftwarePortsProtocolsServicesBoundaries WHERE HardwareSoftwarePortProtocolService_ID IN " +
@@ -108,22 +108,21 @@ namespace Vulnerator.Model.DataAccess
                 "DELETE FROM HardwareSoftwarePortsProtocolsServices WHERE HardwarePortProtocolService_ID IN " +
                 "(SELECT HardwarePortProtocolService_ID FROM HardwarePortsProtocolsServices WHERE PortProtocolService_ID = @Id); " +
                 "DELETE FROM HardwarePortsProtocolsServices WHERE PortProtocolService_ID = @Id; " +
-                "DELETE FROM PortsProtocolsServices WHERE PortProtocolService_ID = @Id;",
-                command => { });
+                "DELETE FROM PortsProtocolsServices WHERE PortProtocolService_ID = @Id;");
         }
 
         public static void UpdateMitigations(IEnumerable<long> mitigationIds, string mitigatedStatus, string residualRisk, string residualRiskAfterProposed)
         {
-            ForEach(mitigationIds,
-                "UPDATE MitigationsOrConditions SET MitigatedStatus = COALESCE(@MitigatedStatus, MitigatedStatus), " +
-                "ResidualRisk = COALESCE(@ResidualRisk, ResidualRisk), " +
-                "ResidualRiskAfterProposed = COALESCE(@ResidualRiskAfterProposed, ResidualRiskAfterProposed) WHERE MitigationOrCondition_ID = @Id;",
-                command =>
-                {
-                    Add(command, "@MitigatedStatus", mitigatedStatus);
-                    Add(command, "@ResidualRisk", residualRisk);
-                    Add(command, "@ResidualRiskAfterProposed", residualRiskAfterProposed);
-                });
+            ForEach(mitigationIds, command =>
+            {
+                command.CommandText =
+                    "UPDATE MitigationsOrConditions SET MitigatedStatus = COALESCE(@MitigatedStatus, MitigatedStatus), " +
+                    "ResidualRisk = COALESCE(@ResidualRisk, ResidualRisk), " +
+                    "ResidualRiskAfterProposed = COALESCE(@ResidualRiskAfterProposed, ResidualRiskAfterProposed) WHERE MitigationOrCondition_ID = @Id;";
+                Add(command, "@MitigatedStatus", mitigatedStatus);
+                Add(command, "@ResidualRisk", residualRisk);
+                Add(command, "@ResidualRiskAfterProposed", residualRiskAfterProposed);
+            });
         }
 
         private static void RequireDifferent(long? add, long? remove, string kind)
@@ -135,12 +134,12 @@ namespace Vulnerator.Model.DataAccess
         private static void Add(SQLiteCommand command, string name, object value)
         { command.Parameters.AddWithValue(name, value ?? DBNull.Value); }
 
-        private static void ForEach(IEnumerable<long> ids, string sql, Action<SQLiteCommand> addValues)
+        /// <summary>Runs the prepared statement once for each ID (its @Id parameter), in one transaction.</summary>
+        private static void ForEach(IEnumerable<long> ids, Action<SQLiteCommand> prepare)
         {
             AssetEditor.Run(command =>
             {
-                command.CommandText = sql;
-                addValues(command);
+                prepare(command);
                 SQLiteParameter id = command.Parameters.AddWithValue("@Id", 0L);
                 foreach (long value in ids)
                 {
