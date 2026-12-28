@@ -632,12 +632,12 @@ namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
             RunEdit("Remove name", () => { AssetEditor.RemoveAlias(hardwareId.Value, alias); return 0; }, hardwareId);
         });
 
-        /// <summary>Merge Hardware...: the parameter is the Hardware list's selected rows (they start ticked).</summary>
+        /// <summary>Merge Hardware...: the parameter is the Hardware list's selected rows (they start ticked when no record is ticked).</summary>
         public RelayCommand<object> MergeHardwareCommand => new RelayCommand<object>(MergeHardware);
 
         /// <summary>
         /// Opens Merge Hardware with the whole inventory: the user ticks the records that are the same device (records
-        /// ticked or selected in the Hardware list start ticked), and they are combined into one device, which keeps the
+        /// ticked in the Hardware list, or else the selected ones, start ticked), and they are combined into one device, which keeps the
         /// oldest registry number, after an optional database backup.
         /// </summary>
         private void MergeHardware(object selectedRows)
@@ -650,12 +650,14 @@ namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
                 return;
             }
             HashSet<long> preTicked = new HashSet<long>(inventory.Where(h => h.IsChecked).Select(h => h.Hardware_ID));
-            if (selectedRows is System.Collections.IEnumerable rows && !(selectedRows is string))
+            // Ticks say exactly which records to combine; the selected rows count only when nothing is ticked, so a row
+            // that was merely clicked is never added to the ticked ones.
+            if (preTicked.Count == 0 && selectedRows is System.Collections.IEnumerable rows && !(selectedRows is string))
             {
                 foreach (Model.Entity.Hardware row in rows.OfType<Model.Entity.Hardware>())
                 { preTicked.Add(row.Hardware_ID); }
             }
-            if (preTicked.Count < 2 && SelectedHardware != null)
+            if (preTicked.Count == 0 && SelectedHardware != null)
             { preTicked.Add(SelectedHardware.Hardware_ID); }
             Vulnerator.View.UI.ConfigurationManagement.MergeHardwareWindow window = new Vulnerator.View.UI.ConfigurationManagement.MergeHardwareWindow(inventory, preTicked)
             {

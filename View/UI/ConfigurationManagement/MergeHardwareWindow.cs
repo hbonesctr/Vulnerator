@@ -12,8 +12,8 @@ namespace Vulnerator.View.UI.ConfigurationManagement
 {
     /// <summary>
     /// Merge Hardware: the whole hardware inventory with a Find box. Tick the records that are the same device; they are
-    /// combined into one device, which keeps the oldest registry number (shown live). Records ticked or selected in the
-    /// Hardware list start ticked. Offers a database backup first.
+    /// combined into one device, which keeps the oldest registry number (shown live). Records ticked in the Hardware
+    /// list (or else the selected ones) start ticked. Offers a database backup first.
     /// </summary>
     public sealed class MergeHardwareWindow : Window
     {
@@ -102,6 +102,8 @@ namespace Vulnerator.View.UI.ConfigurationManagement
                 AutoGenerateColumns = false,
                 CanUserAddRows = false,
                 CanUserDeleteRows = false,
+                // The check boxes still work; no row can be left in an edit, during which Find could not refresh the list.
+                IsReadOnly = true,
                 SelectionMode = DataGridSelectionMode.Single,
                 HeadersVisibility = DataGridHeadersVisibility.Column
             };
