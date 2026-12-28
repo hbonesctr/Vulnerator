@@ -134,6 +134,10 @@ def main():
         got = sorted(r[0] for r in db.execute(sql, (cci,)))
         check(expected in got, f"CCI-{cci} reports as {expected} (got {got})")
 
+    unlabeled = db.execute("SELECT COUNT(*) FROM NIST_ControlsCCIs WHERE AssessmentProcedureText = '' OR (ImplementationGuidance = '' "
+                           "AND AssessmentProcedureText LIKE '%800-53A%' AND AssessmentProcedureText NOT LIKE '%(NIST text, not DoD guidance)%')").fetchone()[0]
+    check(unlabeled == 0, "every pair has an assessment procedure, and NIST text is labeled as NIST's")
+
     nulls = db.execute("SELECT COUNT(*) FROM NIST_Controls WHERE ControlFamily || '-' || ControlNumber || "
                        "COALESCE('(' || ControlEnhancement || ')', '') IS NULL").fetchone()[0]
     check(nulls == 0, "no control renders as NULL in report control column")

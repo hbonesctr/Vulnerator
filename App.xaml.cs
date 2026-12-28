@@ -24,10 +24,24 @@ namespace Vulnerator
         {
             // hook on error before app really starts
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
-            Vulnerator.Properties.Settings.Default.Upgrade();
-            Vulnerator.Properties.Settings.Default.Save();
+            ImportPreviousSettings();
             //AddListeners();
             base.OnStartup(e);
+        }
+
+        /// <summary>
+        /// Copies the settings of the previous version on the first start after an upgrade, and only then: Upgrade()
+        /// overwrites what this version has saved, so running it at every start undid the user's later changes.
+        /// </summary>
+        private static void ImportPreviousSettings()
+        {
+            Vulnerator.Properties.Settings settings = Vulnerator.Properties.Settings.Default;
+            // A version that has not saved settings yet has the default, true.
+            if (!settings.UpgradeSettings)
+            { return; }
+            settings.Upgrade();
+            settings.UpgradeSettings = false;
+            settings.Save();
         }
 
         void Application_Startup(object sender, StartupEventArgs e)

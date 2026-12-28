@@ -383,6 +383,7 @@
     <Compile Include="Model\BusinessLogic\Reports\OpenXmlStylesheetCreator.cs" />
     <Compile Include="Model\DataAccess\AssetEditor.cs" />
     <Compile Include="Model\DataAccess\BulkEditor.cs" />
+    <Compile Include="Model\DataAccess\CciMappingEditor.cs" />
     <Compile Include="Model\Entity\ITickable.cs" />
     <Compile Include="Model\DataAccess\DatabaseBuilder.cs" />
     <Compile Include="Model\DataAccess\DatabaseContext.cs" />
@@ -487,7 +488,6 @@
     <Compile Include="Model\BusinessLogic\CklbReader.cs" />
     <Compile Include="Model\BusinessLogic\EmassAssessmentProcedureImporter.cs" />
     <Compile Include="Model\BusinessLogic\CklReader.cs" />
-    <Compile Include="Model\Object\DiscrepancyItem.cs" />
     <Compile Include="Helper\ExtensionMethods.cs" />
     <Compile Include="Helper\FileNameNoPathConverter.cs" />
     <Compile Include="Model\BusinessLogic\FprReader.cs" />
@@ -496,7 +496,6 @@
     <Compile Include="Model\Object\Issue.cs" />
     <Compile Include="Model\Object\Release.cs" />
     <Compile Include="Model\BusinessLogic\HTMLtoXML.cs" />
-    <Compile Include="Model\BusinessLogic\OpenXmlReportCreator.cs" />
     <Compile Include="ViewModel\ConfigurationManagement\Tabs\Groups.cs" />
     <Compile Include="ViewModel\ConfigurationManagement\Tabs\Hardware.cs" />
     <Compile Include="ViewModel\ConfigurationManagement\Tabs\PortsProtocolsServices.cs" />
@@ -946,7 +945,11 @@
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\Hardware.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\EmassHardwareList.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\NistControlsCcisFromEmassAssessmentProcedures.dml" />
+    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\NistControlsCcisFromCciImplementationGuidance.dml" />
+    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\VulnerabilityCciApprovalByVulnerability.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\EmassAssessmentProcedures.ddl" />
+    <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\CciImplementationGuidance.ddl" />
+    <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\VulnerabilityCciApprovals.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\StigLibraryImports.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\AcasRiskFactors.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\StigSubmissions.ddl" />
