@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Vulnerator.Model.Entity
 {
-    public class Group : INotifyPropertyChanged
+    public class Group : INotifyPropertyChanged, ITickable
     {
         public event PropertyChangedEventHandler PropertyChanged;
 

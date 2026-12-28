@@ -427,6 +427,16 @@ namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
             }
         }
 
+        /// <summary>The Bulk Process panel: the same change to every ticked group.</summary>
+        public void BulkUpdate(List<Group> groups, BulkValues values)
+        {
+            List<long> ids = groups.Select(g => g.Group_ID).ToList();
+            _backgroundWorkerFactory.Build(
+                (sender, e) => BulkEditor.UpdateGroups(ids, values.Number("Tier"), values.Text("IsAccreditation"), values.Text("IsPlatform"),
+                    values.Number("AddHardware"), values.Number("RemoveHardware")),
+                GroupActionBackgroundWorker_RunWorkerCompleted);
+        }
+
         public RelayCommand AddHardwareToGroupCommand => new RelayCommand(AddHardwareToGroup);
 
         private void AddHardwareToGroup()

@@ -7,7 +7,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Vulnerator.Model.Entity
 {
     [Table("PortsProtocolsServices")]
-    public class PortProtocolService : INotifyPropertyChanged
+    public class PortProtocolService : INotifyPropertyChanged, ITickable
     {
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -17,6 +17,10 @@ namespace Vulnerator.Model.Entity
         {
             HardwarePortsProtocolsServices = new ObservableCollection<HardwarePortProtocolService>();
         }
+
+        /// <summary>Ticked in the Ports, Protocols, Services list.</summary>
+        [NotMapped]
+        public bool IsChecked { get; set; }
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.None)]

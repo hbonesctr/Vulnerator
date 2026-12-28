@@ -586,14 +586,38 @@ namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
 
         private void DeleteHardware()
         {
-            Model.Entity.Hardware hardware = SelectedHardware;
-            if (hardware == null)
+            // The ticked devices, or the selected one when none is ticked.
+            List<Model.Entity.Hardware> devices = Hardwares?.Where(h => h.IsChecked).ToList() ?? new List<Model.Entity.Hardware>();
+            if (devices.Count == 0 && SelectedHardware != null) devices.Add(SelectedHardware);
+            if (devices.Count == 0) return;
+            if (!DeleteConfirmation.Ask("Delete Hardware", "device(s)", devices.Select(h => h.DisplayedHostName),
+                    "All of their findings, addresses, group, software and port links are deleted too."))
             { return; }
-            if (System.Windows.MessageBox.Show(
-                    $"Delete '{hardware.DisplayedHostName}' and all of its findings, addresses, group, software and port links?",
-                    "Delete Hardware", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes)
-            { return; }
-            RunEdit("Delete hardware", () => { AssetEditor.DeleteHardware(hardware.Hardware_ID); return 0; }, null);
+            RunEdit("Delete hardware", () =>
+            {
+                foreach (Model.Entity.Hardware device in devices)
+                { AssetEditor.DeleteHardware(device.Hardware_ID); }
+                return 0;
+            }, null);
+        }
+
+        /// <summary>The Bulk Process panel: the same change to every ticked device.</summary>
+        public void BulkUpdate(List<Model.Entity.Hardware> devices, BulkValues values)
+        {
+            List<long> ids = devices.Select(h => h.Hardware_ID).ToList();
+            Model.Entity.Hardware changes = new Model.Entity.Hardware
+            {
+                Role = values.Text("Role"),
+                Manufacturer = values.Text("Manufacturer"),
+                ModelNumber = values.Text("Model"),
+                IsVirtualServer = values.Text("IsVirtual"),
+                IsIA_Enabled = values.Text("IsIa")
+            };
+            RunEdit("Bulk Process", () =>
+            {
+                BulkEditor.UpdateHardware(ids, changes, values.Number("Lifecycle"), values.Number("AddGroup"), values.Number("RemoveGroup"));
+                return 0;
+            }, SelectedHardware?.Hardware_ID);
         }
 
         private string _newAlias;

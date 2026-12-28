@@ -176,41 +176,47 @@ namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
             }
         }
 
-        /// <summary>Removes the selected port / protocol / service and its host links (a later scan adds it back if still seen).</summary>
+        /// <summary>The row in words, for questions and the log: "443/tcp https".</summary>
+        public static string Label(PortProtocolService pps)
+        { return $"{pps.Port}/{pps.Protocol} {pps.DiscoveredServiceName}"; }
+
+        /// <summary>
+        /// Removes the ticked ports / protocols / services, or the selected one when none is ticked, with their host links
+        /// (a later scan adds them back if still seen).
+        /// </summary>
         private void DeletePps()
         {
-            if (SelectedPPS == null)
+            List<PortProtocolService> rows = PortsProtocolsServicesList?.Where(p => p.IsChecked).ToList() ?? new List<PortProtocolService>();
+            if (rows.Count == 0 && SelectedPPS != null) rows.Add(SelectedPPS);
+            if (rows.Count == 0) return;
+            if (!DeleteConfirmation.Ask("Ports, Protocols, Services", "port(s) / protocol(s) / service(s)", rows.Select(Label),
+                    "Their host links are removed too. Importing a scan that still shows them adds them back."))
             { return; }
-            string label = $"{SelectedPPS.Port}/{SelectedPPS.Protocol} {SelectedPPS.DiscoveredServiceName}";
-            if (System.Windows.MessageBox.Show($"Remove {label} and its links to {SelectedPPS.HardwarePortsProtocolsServices.Count} host(s)?\n\n" +
-                                               "Importing a scan that still shows it adds it back.", "Ports, Protocols, Services",
-                    System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes)
-            { return; }
-            long id = SelectedPPS.PortProtocolService_ID;
-            try
+            List<long> ids = rows.Select(p => p.PortProtocolService_ID).ToList();
+            RunEdit("Delete", () => BulkEditor.DeletePortsProtocolsServices(ids), null);
+        }
+
+        /// <summary>The Bulk Process panel: the same name or acronym for every ticked row.</summary>
+        public void BulkUpdate(List<PortProtocolService> rows, BulkValues values)
+        {
+            List<long> ids = rows.Select(p => p.PortProtocolService_ID).ToList();
+            RunEdit("Bulk Process", () => BulkEditor.UpdatePortsProtocolsServices(ids, values.Text("ServiceName"), values.Text("Acronym")), SelectedPPS?.PortProtocolService_ID);
+        }
+
+        /// <summary>Runs a database edit in the background, then reloads every tab and selects the given row again.</summary>
+        private void RunEdit(string description, Action edit, long? reselectId)
+        {
+            _backgroundWorkerFactory.Build((sender, e) => edit(), (sender, e) =>
             {
-                ExecuteSql(command =>
+                if (e.Error != null)
                 {
-                    command.Parameters.AddWithValue("@Id", id);
-                    command.CommandText =
-                        "DELETE FROM PortProtocolServiceEvidence WHERE HardwarePortProtocolService_ID IN " +
-                        "(SELECT HardwarePortProtocolService_ID FROM HardwarePortsProtocolsServices WHERE PortProtocolService_ID = @Id); " +
-                        "DELETE FROM HardwareSoftwarePortsProtocolsServices WHERE HardwarePortProtocolService_ID IN " +
-                        "(SELECT HardwarePortProtocolService_ID FROM HardwarePortsProtocolsServices WHERE PortProtocolService_ID = @Id); " +
-                        "DELETE FROM HardwarePortsProtocolsServices WHERE PortProtocolService_ID = @Id; " +
-                        "DELETE FROM PortsProtocolsServices WHERE PortProtocolService_ID = @Id;";
-                    command.ExecuteNonQuery();
-                });
-                LogWriter.LogStatusUpdate($"Removed {label}.");
-                SelectedPPS = null;
-                PopulateGui();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogErrorWithDebug($"Unable to remove {label}.", exception);
-                System.Windows.MessageBox.Show("Unable to remove: " + exception.Message, "Ports, Protocols, Services",
-                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
-            }
+                    LogWriter.LogErrorWithDebug($"{description} failed for the ports, protocols and services.", e.Error);
+                    System.Windows.MessageBox.Show(e.Error.Message, "Ports, Protocols, Services", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                    return;
+                }
+                Messenger.Default.Send(new NotificationMessage<string>("ModelUpdate", "AllModels"), MessengerToken.ModelUpdated);
+                SelectedPPS = reselectId.HasValue ? PortsProtocolsServicesList?.FirstOrDefault(p => p.PortProtocolService_ID == reselectId.Value) : null;
+            });
         }
 
         /// <summary>Clears the selection and reloads the list (unsaved name / acronym edits are discarded).</summary>
