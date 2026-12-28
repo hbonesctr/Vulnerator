@@ -132,7 +132,7 @@
                     </Label>
                     <Label Grid.Column="1"
                            VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Groups.Count}"
+                        <TextBlock Text="{Binding GroupsList.Count}"
                                    TextTrimming="CharacterEllipsis" />
                     </Label>
                     <Button Grid.Column="3"

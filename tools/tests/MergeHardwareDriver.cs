@@ -22,6 +22,7 @@ public static class MergeHardwareDriver
     private static Window host;
     private static string outDir;
     private static int shot;
+    private static volatile string step = "start";
 
     public static string[] Run(string screenshots, Action useTestSettings)
     {
@@ -50,6 +51,30 @@ public static class MergeHardwareDriver
         });
         driver.IsBackground = true;
         driver.Start();
+        Thread uiThread = Thread.CurrentThread;
+        Thread watchdog = new Thread(() =>
+        {
+            if (driver.Join(TimeSpan.FromSeconds(150))) return;
+            // Stuck: say where, then end the process instead of running into the build's time limit.
+            Shot("stuck");
+            Console.WriteLine("::error::The screens stopped answering at: " + step);
+            foreach (Thread thread in new[] { uiThread, driver })
+            {
+                try
+                {
+#pragma warning disable 618
+                    thread.Suspend();
+                    string trace = new System.Diagnostics.StackTrace(thread, false).ToString();
+                    thread.Resume();
+#pragma warning restore 618
+                    Console.WriteLine((thread == uiThread ? "Screen thread:" : "Test thread:") + Environment.NewLine + trace);
+                }
+                catch (Exception exception) { Console.WriteLine("No stack: " + exception.Message); }
+            }
+            Environment.Exit(1);
+        });
+        watchdog.IsBackground = true;
+        watchdog.Start();
         Dispatcher.Run();
         return failures.ToArray();
     }
@@ -132,6 +157,7 @@ public static class MergeHardwareDriver
 
     private static void Show(Func<object> create, string tab)
     {
+        step = "opening " + (tab ?? "the next list");
         if (create != null) Get(() => host.Content = create());
         Thread.Sleep(2500);
         if (tab == null) return;
@@ -146,10 +172,12 @@ public static class MergeHardwareDriver
         foreach (int index in tick)
         {
             int row = index;
+            step = "ticking row " + row + " in " + table;
             Click(Get(() => (FrameworkElement)Find<CheckBox>((DependencyObject)grid.ItemContainerGenerator.ContainerFromIndex(row)).First()));
         }
         Click(Get(() => (FrameworkElement)Find<DataGridCell>((DependencyObject)grid.ItemContainerGenerator.ContainerFromIndex(highlight)).Skip(1).First()));
         Func<int, long> id = row => Get(() => Convert.ToInt64(grid.Items[row].GetType().GetProperty(idProperty).GetValue(grid.Items[row], null)));
+        step = "deleting in " + table;
         long kept = id(highlight);
         List<long> ticked = tick.Select(id).ToList();
         long before = Count("SELECT COUNT(*) FROM " + table);
@@ -172,7 +200,11 @@ public static class MergeHardwareDriver
     }
 
     private static string Entity(object item)
-    { return item.GetType().Name; }
+    {
+        // Entity Framework hands out generated subclasses of some entities.
+        Type type = item.GetType();
+        return type.Assembly.IsDynamic ? type.BaseType.Name : type.Name;
+    }
 
     /// <summary>Answers the open message box (6 = Yes, 7 = No) and returns its text; null when none appears.</summary>
     private static string Answer(int button)
@@ -309,7 +341,18 @@ public static class MergeHardwareDriver
     }
 
     private static T Get<T>(Func<T> read)
-    { return (T)ui.Invoke(DispatcherPriority.Background, read); }
+    {
+        // An error in the test's own look-up belongs to the test, not to the program's error handler.
+        Exception error = null;
+        T value = default(T);
+        ui.Invoke(DispatcherPriority.Background, new Action(() =>
+        {
+            try { value = read(); }
+            catch (Exception exception) { error = exception; }
+        }));
+        if (error != null) throw new InvalidOperationException("At " + step + ": " + error.Message, error);
+        return value;
+    }
 
     private static IEnumerable<Button> Buttons(DependencyObject root, string content)
     { return Find<Button>(root).Where(b => (b.Content as string) == content); }
@@ -332,6 +375,7 @@ public static class MergeHardwareDriver
     {
         lock (failures)
         {
+            step = "after: " + message;
             Console.WriteLine((condition ? "PASS " : "FAIL ") + message);
             if (!condition) failures.Add(message);
         }
