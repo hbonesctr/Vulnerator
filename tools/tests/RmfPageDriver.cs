@@ -67,6 +67,7 @@ public static partial class MergeHardwareDriver
         Check(Get(() => Named<TextBlock>("nssDetermination").Text).EndsWith(": National Security System", StringComparison.Ordinal), "ticking a criterion makes it an NSS");
         AddRow("InformationTypes", "informationTypesGrid");
         TypeInRow("informationTypesGrid", "C351");
+        TypeInRow("informationTypesGrid", "DEVELOPMENT", 1);
         DataGrid types = Get(() => Named<DataGrid>("informationTypesGrid"));
         Check(!Get(() => Rmf().Package.PicksOverallByHand), "with an information type, the overall category is calculated");
         List<ComboBox> levels = Get(() => Find<ComboBox>(types).Where(c => c.IsVisible).ToList());
@@ -250,11 +251,11 @@ public static partial class MergeHardwareDriver
     private static List<DataGridCell> Cells(DataGrid grid, int row)
     { return Find<DataGridCell>(grid.ItemContainerGenerator.ContainerFromIndex(row)).ToList(); }
 
-    /// <summary>Types in the first text column of the first row.</summary>
-    private static void TypeInRow(string name, string text)
+    /// <summary>Types in a text column of the first row.</summary>
+    private static void TypeInRow(string name, string text, int column = 0)
     {
         DataGrid grid = Get(() => Named<DataGrid>(name));
-        ClickInView(() => Cells(grid, 0).First(c => c.Column is DataGridTextColumn));
+        ClickInView(() => Cells(grid, 0).Where(c => c.Column is DataGridTextColumn && ItemsControl.ItemsControlFromItemContainer(DataGridRow.GetRowContainingElement(c)) == grid).ElementAt(column));
         Press(0x71);
         Type(text);
         Press(0x0D);
