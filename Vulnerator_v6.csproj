@@ -490,7 +490,6 @@
     <Compile Include="Model\Object\Release.cs" />
     <Compile Include="Model\BusinessLogic\HTMLtoXML.cs" />
     <Compile Include="Model\BusinessLogic\OpenXmlReportCreator.cs" />
-    <Compile Include="Model\BusinessLogic\PdfReportCreator.cs" />
     <Compile Include="ViewModel\ConfigurationManagement\Tabs\Groups.cs" />
     <Compile Include="ViewModel\ConfigurationManagement\Tabs\Hardware.cs" />
     <Compile Include="ViewModel\ConfigurationManagement\Tabs\PortsProtocolsServices.cs" />
@@ -953,7 +952,6 @@
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\UniqueFindingMitigationOrCondition.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\Vulnerability.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\VulnerabilityDates.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\AcasVulnerability.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\VulnerabilitySource.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\AcasVulnerabilitySource.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\Group.dml" />
