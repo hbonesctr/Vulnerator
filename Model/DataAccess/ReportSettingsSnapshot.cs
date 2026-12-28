@@ -12,19 +12,6 @@ namespace Vulnerator.Model.DataAccess
     /// </summary>
     public sealed class ReportSettingsSnapshot
     {
-        private const string Query = @"
-SELECT 'FindingType' AS Setting, ReportFindingTypeUserSettings_ID AS Id, IsSelected AS Value FROM ReportFindingTypeUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
-UNION ALL SELECT 'Severity', ReportSeverityUserSettings_ID, IsSelected FROM ReportSeverityUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
-UNION ALL SELECT 'Status', ReportStatusUserSettings_ID, IsSelected FROM ReportStatusUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
-UNION ALL SELECT 'Group', ReportGroupUserSettings_ID, IsSelected FROM ReportGroupUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
-UNION ALL SELECT 'OverrideGroup', ReportRmfOverrideUserSettings_ID, Group_ID FROM ReportRmfOverrideUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
-UNION ALL SELECT 'OverrideSelected', ReportRmfOverrideUserSettings_ID, IsSelected FROM ReportRmfOverrideUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
-UNION ALL SELECT 'GlobalFindingType', ReportUseGlobalValueUserSettings_ID, UseGlobalFindingTypeValue FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
-UNION ALL SELECT 'GlobalGroup', ReportUseGlobalValueUserSettings_ID, UseGlobalGroupValue FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
-UNION ALL SELECT 'GlobalOverride', ReportUseGlobalValueUserSettings_ID, UseGlobalRmfOverrideValue FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
-UNION ALL SELECT 'GlobalSeverity', ReportUseGlobalValueUserSettings_ID, UseGlobalSeverityValue FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
-UNION ALL SELECT 'GlobalStatus', ReportUseGlobalValueUserSettings_ID, UseGlobalStatusValue FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User";
-
         private sealed class Setting
         {
             public string Name;
@@ -46,7 +33,18 @@ UNION ALL SELECT 'GlobalStatus', ReportUseGlobalValueUserSettings_ID, UseGlobalS
             using (SQLiteConnection connection = Open())
             using (SQLiteCommand command = connection.CreateCommand())
             {
-                command.CommandText = Query;
+                command.CommandText = @"
+SELECT 'FindingType' AS Setting, ReportFindingTypeUserSettings_ID AS Id, IsSelected AS Value FROM ReportFindingTypeUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
+UNION ALL SELECT 'Severity', ReportSeverityUserSettings_ID, IsSelected FROM ReportSeverityUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
+UNION ALL SELECT 'Status', ReportStatusUserSettings_ID, IsSelected FROM ReportStatusUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
+UNION ALL SELECT 'Group', ReportGroupUserSettings_ID, IsSelected FROM ReportGroupUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
+UNION ALL SELECT 'OverrideGroup', ReportRmfOverrideUserSettings_ID, Group_ID FROM ReportRmfOverrideUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
+UNION ALL SELECT 'OverrideSelected', ReportRmfOverrideUserSettings_ID, IsSelected FROM ReportRmfOverrideUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
+UNION ALL SELECT 'GlobalFindingType', ReportUseGlobalValueUserSettings_ID, UseGlobalFindingTypeValue FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
+UNION ALL SELECT 'GlobalGroup', ReportUseGlobalValueUserSettings_ID, UseGlobalGroupValue FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
+UNION ALL SELECT 'GlobalOverride', ReportUseGlobalValueUserSettings_ID, UseGlobalRmfOverrideValue FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
+UNION ALL SELECT 'GlobalSeverity', ReportUseGlobalValueUserSettings_ID, UseGlobalSeverityValue FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User
+UNION ALL SELECT 'GlobalStatus', ReportUseGlobalValueUserSettings_ID, UseGlobalStatusValue FROM ReportUseGlobalValueUserSettings WHERE RequiredReport_ID = @Report AND UserName = @User";
                 command.Parameters.Add(new SQLiteParameter("Report", requiredReportId));
                 command.Parameters.Add(new SQLiteParameter("User", DatabaseBuilder.CurrentUser()));
                 using (SQLiteDataReader reader = command.ExecuteReader())
