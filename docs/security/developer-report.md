@@ -4,9 +4,9 @@
 |---|---|
 | Repository | `hbonesctr/Vulnerator` |
 | Branch | `master` |
-| Commit | `140ca54` |
-| Scan Date | 2026-11-18 17:34 UTC |
-| Run Number | #180 |
+| Commit | `52b5911` |
+| Scan Date | 2026-12-28 17:44 UTC |
+| Run Number | #201 |
 | Scanner Version | Open Source Software (OSS) Security Scanner v2.3 |
 
 > 📋 **REPORT USE NOTICE**
@@ -33,36 +33,13 @@
 | Total Packages (SBOM) | 63 |
 | Vulnerabilities — Critical | 0 |
 | Vulnerabilities — High | 0 |
-| Vulnerabilities — Medium | 1 |
+| Vulnerabilities — Medium | 0 |
 | Vulnerabilities — Low | 0 |
 | SAST Findings (Semgrep) | 195 |
 
 ## Vulnerability Findings
 
-### 🟡 MEDIUM — GHSA-4f7c-pmjv-c25w
-
-| Field | Detail |
-|---|---|
-| CVE | CVE-2026-40021 |
-| Package | `log4net` version `2.0.17.0-.NET 4.5` |
-| CVSS v3.1 Score | 5.3 (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N) |
-| DISA CAT Level | CAT II |
-| Remediation SLA | 90 days |
-| EPSS (exploit probability) | 0.802% |
-| CISA KEV | No |
-| CWE(s) | CWE-116 |
-| OWASP 2025 | A03 - Software Supply Chain Failures |
-| Fix Version | 3.3.0 |
-| Fix State | fixed |
-
-**Description:** Apache Log4net: Silent log event loss in XmlLayout and XmlLayoutSchemaLog4J due to unescaped XML 1.0 forbidden characters
-
-**Remediation:** Update `log4net` from `2.0.17.0-.NET 4.5` to `3.3.0`.
-
-**References:**
-- https://nvd.nist.gov/vuln/detail/CVE-2026-40021
-- https://github.com/apache/logging-log4net/pull/280
-- https://lists.apache.org/thread/q8otftjswhk69n3kxslqg7cobr0x4st7
+✅ **No vulnerabilities detected by Grype.**
 
 ## SAST Findings (Semgrep)
 
@@ -86,55 +63,55 @@
 
 ### yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
 
-- **File:** `.github/workflows/build.yml:167`
+- **File:** `.github/workflows/build.yml:172`
 - **Severity:** WARNING
 - **Message:** GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.
 
 ### yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
 
-- **File:** `.github/workflows/build.yml:191`
+- **File:** `.github/workflows/build.yml:196`
 - **Severity:** WARNING
 - **Message:** GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.
 
 ### yaml.github-actions.security.run-shell-injection.run-shell-injection
 
-- **File:** `.github/workflows/build.yml:203`
+- **File:** `.github/workflows/build.yml:208`
 - **Severity:** ERROR
 - **Message:** Using variable interpolation `${{...}}` with `github` context data in a `run:` step could allow an attacker to inject their own code into the runner. This would allow them to steal secrets and code. `github` context data can have arbitrary user input and should be treated as untrusted. Instead, use an intermediate environment variable with `env:` to store the data and use the environment variable in the `run:` script. Be sure to use double-quotes the environment variable, like this: "$ENVVAR".
 
 ### yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
 
-- **File:** `.github/workflows/build.yml:252`
+- **File:** `.github/workflows/build.yml:257`
 - **Severity:** WARNING
 - **Message:** GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.
 
 ### yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
 
-- **File:** `.github/workflows/build.yml:258`
+- **File:** `.github/workflows/build.yml:263`
 - **Severity:** WARNING
 - **Message:** GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.
 
 ### yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
 
-- **File:** `.github/workflows/build.yml:266`
+- **File:** `.github/workflows/build.yml:271`
 - **Severity:** WARNING
 - **Message:** GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.
 
 ### yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
 
-- **File:** `.github/workflows/build.yml:282`
+- **File:** `.github/workflows/build.yml:287`
 - **Severity:** WARNING
 - **Message:** GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.
 
 ### yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
 
-- **File:** `.github/workflows/build.yml:342`
+- **File:** `.github/workflows/build.yml:347`
 - **Severity:** WARNING
 - **Message:** GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.
 
 ### yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
 
-- **File:** `.github/workflows/build.yml:360`
+- **File:** `.github/workflows/build.yml:365`
 - **Severity:** WARNING
 - **Message:** GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.
 
@@ -1190,7 +1167,7 @@
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseInterface.cs:1751`
+- **File:** `Model/DataAccess/DatabaseInterface.cs:1754`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
@@ -1232,13 +1209,13 @@
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `ViewModel/ConfigurationManagement/Tabs/Groups.cs:312`
+- **File:** `ViewModel/ConfigurationManagement/Tabs/Groups.cs:313`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ## Remediation Checklist
 
-- [ ] **[CAT II]** Update `log4net` `2.0.17.0-.NET 4.5` → `3.3.0` (Medium, SLA: 90 days)
+✅ No remediation actions required at this time.
 
 ## Dependency Inventory (SBOM)
 
@@ -1247,6 +1224,7 @@ Format: SPDX 2.3 JSON | Generator: Syft syft 1.44.0
 
 | Package | Version | License |
 |---|---|---|
+| Apache log4net | 3.6.0.0 | NOASSERTION |
 | ColorCode (Portable) | 1.0.3.0 | NOASSERTION |
 | CommonServiceLocator | 2.0.5 | NOASSERTION |
 | ControlzEx | 4.3.2.7 | NOASSERTION |
@@ -1275,7 +1253,6 @@ Format: SPDX 2.3 JSON | Generator: Syft syft 1.44.0
 | Microsoft.WindowsAPICodePack.Shell | 1.1.0.0 | NOASSERTION |
 | Microsoft.Xaml.Behaviors | 1.1.19 | NOASSERTION |
 | Octokit | 0.48.0.0 | NOASSERTION |
-| PDFsharp | 1.50.5147.0 | NOASSERTION |
 | PDFsharp | 1.50.5147.0 | NOASSERTION |
 | *(+33 more — see sbom-spdx.json)* | | |
 
