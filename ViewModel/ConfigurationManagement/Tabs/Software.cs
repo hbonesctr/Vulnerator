@@ -327,13 +327,19 @@ namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
 
         public RelayCommand DeleteSoftwareCommand => new RelayCommand(() =>
         {
-            Model.Entity.Software software = SelectedSoftware;
-            if (software == null) return;
-            if (System.Windows.MessageBox.Show(
-                    $"Delete '{software.DisplayedSoftwareName}', its host links and the findings recorded against it?",
-                    "Delete Software", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes)
+            // The ticked entries, or the selected one when none is ticked.
+            List<Model.Entity.Software> software = Softwares?.Where(s => s.IsChecked).ToList() ?? new List<Model.Entity.Software>();
+            if (software.Count == 0 && SelectedSoftware != null) software.Add(SelectedSoftware);
+            if (software.Count == 0) return;
+            if (!DeleteConfirmation.Ask("Delete Software", "software item(s)", software.Select(s => s.DisplayedSoftwareName),
+                    "Their host links and the findings recorded against them are deleted too."))
             { return; }
-            RunEdit("Delete software", () => { AssetEditor.DeleteSoftware(software.Software_ID); return 0; }, null);
+            RunEdit("Delete software", () =>
+            {
+                foreach (Model.Entity.Software entry in software)
+                { AssetEditor.DeleteSoftware(entry.Software_ID); }
+                return 0;
+            }, null);
         });
 
         /// <summary>Splits entries that hold several programs on separate lines into one entry per program.</summary>

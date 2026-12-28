@@ -43,7 +43,7 @@
                             <DataTemplate>
                                 <CheckBox Margin="{StaticResource MarginLeft5}"
                                           HorizontalAlignment="Center"
-                                          IsChecked="{Binding IsChecked}"
+                                          IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                           Style="{StaticResource CustomCheckBox}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
@@ -132,7 +132,7 @@
                     </Label>
                     <Label Grid.Column="1"
                            VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Groups.Count}"
+                        <TextBlock Text="{Binding GroupsList.Count}"
                                    TextTrimming="CharacterEllipsis" />
                     </Label>
                     <Button Grid.Column="3"

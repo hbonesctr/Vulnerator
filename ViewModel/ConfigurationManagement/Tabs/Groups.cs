@@ -13,6 +13,7 @@ using Vulnerator.Helper;
 using Vulnerator.Model.DataAccess;
 using Vulnerator.Model.Entity;
 using Vulnerator.Model.Object;
+using Vulnerator.ViewModel.ViewModelHelper;
 
 namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
 {
@@ -359,8 +360,14 @@ namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
         {
             try
             {
-                if (SelectedGroup == null && GroupsList.Count(x => x.IsChecked) < 1) return;
-                _backgroundWorkerFactory.Build(DeleteGroupBackgroundWorker_DoWork, GroupActionBackgroundWorker_RunWorkerCompleted);
+                // The ticked groups, or the selected one when none is ticked.
+                List<Group> groups = GroupsList.Where(x => x.IsChecked).ToList();
+                if (groups.Count == 0 && SelectedGroup != null) groups.Add(SelectedGroup);
+                if (groups.Count == 0) return;
+                if (!DeleteConfirmation.Ask("Delete Group", "group(s)", groups.Select(g => g.GroupName),
+                        "Their mitigation, hardware, contact and other links are removed; the hardware itself stays."))
+                { return; }
+                _backgroundWorkerFactory.Build(DeleteGroupBackgroundWorker_DoWork, GroupActionBackgroundWorker_RunWorkerCompleted, groups);
             }
             catch (Exception exception)
             {
@@ -383,16 +390,9 @@ namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
                 {
                     using (SQLiteCommand sqliteCommand = DatabaseBuilder.sqliteConnection.CreateCommand())
                     {
-                        if (GroupsList.Count(x => x.IsChecked) > 0)
+                        foreach (Group group in (List<Group>)e.Argument)
                         {
-                            foreach (Group group in GroupsList.Where(x => x.IsChecked))
-                            {
-                                DeleteGroup(group, sqliteCommand);
-                            }
-                        }
-                        else if (SelectedGroup != null)
-                        {
-                            DeleteGroup(SelectedGroup, sqliteCommand);
+                            DeleteGroup(group, sqliteCommand);
                         }
                     }
 
@@ -491,6 +491,12 @@ namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
         {
             try
             {
+                if (e.Error != null)
+                {
+                    LogWriter.LogErrorWithDebug("The group change failed.", e.Error);
+                    System.Windows.MessageBox.Show("The change was not saved: " + e.Error.Message, "Groups",
+                        System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                }
                 Messenger.Default.Send(new NotificationMessage<string>("ModelUpdate", "AllModels"),
                     MessengerToken.ModelUpdated);
                 NewGroup = new Group();

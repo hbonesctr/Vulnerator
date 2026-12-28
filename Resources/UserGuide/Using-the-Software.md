@@ -109,8 +109,8 @@ to sort. Your choice is remembered.
   the device without a merge. **Remove** forgets a name, for example one saved by a wrong merge. A name that another
   record already has is refused: merge the two records instead.
 * **Merge:** choose **Merge Hardware...**. It shows the whole hardware inventory with a **Find** box (name, other
-  name, registry number, IP address or operating system); records ticked or selected in the Hardware list start
-  ticked. Tick the records that are the same device (clicking a row ticks it); the window shows, as you tick, the
+  name, registry number, IP address or operating system); records ticked in the Hardware list start ticked
+  (or the selected ones, if none are ticked). Tick the records that are the same device (clicking a row ticks it); the window shows, as you tick, the
   device they will be combined into: the one with the oldest registry number. Choose **Merge**. Their findings, IP and MAC addresses, groups, software, ports and SCAP
   scores move to it; when records have the same finding, the newest result is kept, with its POA&M and
   mitigation links. Blank fields (FQDN, OS, ...) are filled from the other records. The others' registry numbers are
@@ -121,6 +121,10 @@ to sort. Your choice is remembered.
 * **Software, one entry per program:** when ACAS is not sure of a host's operating system it lists every possible
   one on its own line; each becomes its own software entry, and the host's operating system shows them on one line
   ("A / B"). Entries combined by an earlier version: choose **Split Combined Entries** on the Software tab.
+
+* **Deleting several at once:** in the Groups, Software, Findings and Group Mitigations lists, tick the rows and choose
+  **Delete Selected ...**. With nothing ticked, the highlighted row is deleted. Vulnerator lists what will be deleted
+  and asks first.
 
 ## Reporting
 

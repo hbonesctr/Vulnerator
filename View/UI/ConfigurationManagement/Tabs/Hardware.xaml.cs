@@ -59,6 +59,8 @@ namespace Vulnerator.View.UI.ConfigurationManagement.Tabs
             System.ComponentModel.ICollectionView view = CollectionViewSource.GetDefaultView(hardwareGrid.ItemsSource);
             if (view == null) return;
             string text = (hardwareSearchBox.Text ?? string.Empty).Trim();
+            // The list cannot be filtered while a row is being edited (an exception otherwise): finish the edit first.
+            hardwareGrid.CommitEdit(DataGridEditingUnit.Row, true);
             view.Filter = text.Length == 0 ? null : (Predicate<object>)(item => Matches(item as Vulnerator.Model.Entity.Hardware, text));
         }
 

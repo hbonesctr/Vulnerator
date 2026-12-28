@@ -22,6 +22,10 @@ namespace Vulnerator.Model.Entity
             UniqueFindings = new ObservableCollection<UniqueFinding>();
         }
 
+        /// <summary>Ticked in the Software list (for Delete).</summary>
+        [NotMapped]
+        public bool IsChecked { get; set; }
+
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.None)]
         public long Software_ID { get; set; }

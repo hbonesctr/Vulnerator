@@ -64,7 +64,7 @@
                             <DataTemplate>
                                 <CheckBox Margin="{StaticResource MarginLeft5}"
                                           HorizontalAlignment="Center"
-                                          IsChecked="{Binding IsChecked}"
+                                          IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                           Style="{StaticResource CustomCheckBox}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

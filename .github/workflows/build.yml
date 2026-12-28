@@ -128,7 +128,7 @@ jobs:
           if (-not [Text.Encoding]::ASCII.GetString($sds).Contains('winsqlite3')) { Write-Host '::error::System.Data.SQLite.dll does not reference winsqlite3'; $bad++ }
           $win = Get-Item "$env:SystemRoot\System32\winsqlite3.dll"
           Write-Host ('::notice::System.Data.SQLite ' + (Get-Item "$bin/System.Data.SQLite.dll").VersionInfo.ProductVersion + ' -> Windows winsqlite3.dll ' + $win.VersionInfo.ProductVersion + '; log4net ' + (Get-Item "$bin/log4net.dll").VersionInfo.ProductVersion)
-          if ((Get-Item "$bin/log4net.dll").VersionInfo.FileVersion -notlike '2.0.17*') { Write-Host '::error::log4net is not 2.0.17'; $bad++ }
+          if ((Get-Item "$bin/log4net.dll").VersionInfo.FileVersion -notlike '3.6.0*') { Write-Host '::error::log4net is not 3.6.0'; $bad++ }
           exit $bad
 
       - name: Test checklist import (CKL and CKLB)
@@ -141,6 +141,11 @@ jobs:
         shell: cmd
         timeout-minutes: 5
         run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-EntityFramework.ps1 -BinDir bin\Release'
+
+      - name: Test Merge Hardware and the lists with check boxes (mouse and keyboard)
+        shell: cmd
+        timeout-minutes: 5
+        run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-MergeHardware.ps1 -BinDir bin\Release'
 
       - name: Test the add-on mechanism (throw-away test add-ons and the bundled Dashboards add-on)
         shell: cmd
