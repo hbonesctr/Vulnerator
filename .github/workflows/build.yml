@@ -145,7 +145,7 @@ jobs:
       - name: Test Merge Hardware and the lists with check boxes (mouse and keyboard)
         shell: cmd
         timeout-minutes: 8
-        run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-MergeHardware.ps1 -BinDir bin\Release'
+        run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-MergeHardware.ps1 -BinDir bin\Release -OutDir sample-exports\screens'
 
       - name: Test the add-on mechanism (throw-away test add-ons and the bundled Dashboards add-on)
         shell: cmd

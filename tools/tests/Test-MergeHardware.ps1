@@ -84,7 +84,7 @@ public static class ProgramFolder
     $reference = Join-Path $workDir 'Vulnerator.dll'
     Copy-Item (Join-Path $binPath 'Vulnerator.exe') $reference
     $wpf = 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml', 'System.Drawing' | ForEach-Object { $n = $_; ([AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.GetName().Name -eq $n } | Select-Object -First 1).Location }
-    $references = @($reference, 'System.dll', 'System.Core.dll', 'System.Data.dll', 'System.ObjectModel.dll', (Join-Path $binPath 'EntityFramework.dll'), (Join-Path $binPath 'System.Data.SQLite.dll')) + $wpf + @(Get-ChildItem $binPath -Filter 'GalaSoft.MvvmLight*.dll' | ForEach-Object { $_.FullName })
+    $references = @($reference, 'System.dll', 'System.Core.dll', 'System.Data.dll', 'System.Runtime.dll', 'System.ObjectModel.dll', (Join-Path $binPath 'EntityFramework.dll'), (Join-Path $binPath 'System.Data.SQLite.dll')) + $wpf + @(Get-ChildItem $binPath -Filter 'GalaSoft.MvvmLight*.dll' | ForEach-Object { $_.FullName })
     Add-Type -TypeDefinition ([System.IO.File]::ReadAllText((Join-Path $PSScriptRoot 'MergeHardwareDriver.cs'))) -ReferencedAssemblies $references
     $failures = @([MergeHardwareDriver]::Run($OutDir, [Action]$useTestSettings))
     if (Test-Path (Join-Path $workDir 'log.txt')) {
