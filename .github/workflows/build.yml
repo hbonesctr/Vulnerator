@@ -147,11 +147,6 @@ jobs:
         timeout-minutes: 8
         run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-MergeHardware.ps1 -BinDir bin\Release -OutDir sample-exports\screens'
 
-      - name: Test the loading window and the themes
-        shell: cmd
-        timeout-minutes: 5
-        run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-LoadingAndThemes.ps1 -BinDir bin\Release'
-
       - name: Test the add-on mechanism (throw-away test add-ons and the bundled Dashboards add-on)
         shell: cmd
         timeout-minutes: 5
@@ -161,6 +156,11 @@ jobs:
         shell: cmd
         timeout-minutes: 5
         run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-StigManager.ps1 -BinDir bin\Release'
+
+      - name: Test the loading window and the themes
+        shell: cmd
+        timeout-minutes: 5
+        run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-LoadingAndThemes.ps1 -BinDir bin\Release'
 
       - name: Verify eMASS exports against the templates
         run: |
