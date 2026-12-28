@@ -161,7 +161,7 @@ public static class MergeHardwareDriver
     /// <summary>5. The Filter and Bulk Process panels: only the ticked rows change, after asking, and hidden ticks are counted.</summary>
     private static void FilterAndBulkProcess()
     {
-        Sql("UPDATE Hardware SET Role = 'Printer' WHERE Hardware_ID = (SELECT MAX(Hardware_ID) FROM Hardware)");
+        Sql("UPDATE Hardware SET Role = CASE WHEN Hardware_ID = (SELECT MAX(Hardware_ID) FROM Hardware) THEN 'Printer' END");
         Sql("INSERT INTO Groups (GroupName, GroupTier) SELECT 'Bulk group ' || value, 1 FROM (SELECT 1 AS value UNION SELECT 2)");
         Sql("INSERT INTO Software (DiscoveredSoftwareName, DisplayedSoftwareName) SELECT 'Bulk program ' || value, 'Bulk program ' || value FROM (SELECT 1 AS value UNION SELECT 2 UNION SELECT 3)");
         Sql("INSERT INTO PortsProtocolsServices (Port, Protocol, DiscoveredServiceName) VALUES (53, 'udp', 'dns'), (80, 'tcp', 'www'), (443, 'tcp', 'www'), (8443, 'tcp', 'www')");
