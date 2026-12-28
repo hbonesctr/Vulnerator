@@ -31,11 +31,18 @@ KNOWN_BROKEN = {
 
 def main():
     db = sqlite3.connect(":memory:")
+    failures = []
+    # Only files embedded in the program reach a user's database: one left out of the project is a missing table.
+    with open(os.path.join(ROOT, "Vulnerator_v6.csproj"), encoding="utf-8-sig") as f:
+        project = f.read()
+    for path in sorted(glob.glob(os.path.join(DDL, "**", "*.d[dm]l"), recursive=True)):
+        name = os.path.relpath(path, ROOT).replace(os.sep, "\\")
+        if f'<EmbeddedResource Include="{name}"' not in project:
+            failures.append(f"{name}: not embedded in Vulnerator_v6.csproj")
     for path in sorted(glob.glob(os.path.join(DDL, "Tables", "Create", "*.ddl"))):
         with open(path, encoding="utf-8-sig") as f:
             db.executescript(f.read())
 
-    failures = []
     still_broken = set()
     for path in sorted(glob.glob(os.path.join(DDL, "StoredProcedures", "*", "*.dml"))):
         name = os.path.relpath(path, os.path.join(DDL, "StoredProcedures")).replace(os.sep, "/")

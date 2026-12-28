@@ -1018,10 +1018,10 @@
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\GroupsContactsTitles.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\UniqueFinding.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\AssessmentProceduresTestResultsPolicySupportingImages.ddl" />
-    <Content Include="Resources\DdlFiles\Tables\Create\GroupsIATA_Standards.ddl" />
+    <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\GroupsIATA_Standards.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\GroupsMitigationsOrConditionsVulnerabilities.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\GroupsOverlays.ddl" />
-    <Content Include="Resources\DdlFiles\Tables\Create\GroupsWaivers.ddl" />
+    <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\GroupsWaivers.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\Hardware.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\HardwareContacts.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\HardwareEnumeratedWindowsGroups.ddl" />

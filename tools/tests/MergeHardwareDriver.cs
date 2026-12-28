@@ -233,6 +233,9 @@ public static class MergeHardwareDriver
             connection.Open();
             using (SQLiteCommand command = connection.CreateCommand())
             {
+                // The program may be saving at this moment: wait for it.
+                command.CommandText = "PRAGMA busy_timeout = 10000;";
+                command.ExecuteNonQuery();
                 command.CommandText = sql;
                 return command.ExecuteScalar();
             }
