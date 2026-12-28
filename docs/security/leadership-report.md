@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Date** | 2026-12-28 17:44 UTC |
+| **Date** | 2026-12-28 19:10 UTC |
 | **Repository** | hbonesctr/Vulnerator |
 | **Overall Posture** | ✅ CLEAN |
 | **Risk Level** | Low Risk |
@@ -27,7 +27,7 @@
 | CAT II (Standard Remediation) | 0 |
 | CAT III (Low Priority) | 0 |
 | CISA KEV (Active Exploits) | 0 |
-| SAST Findings | 195 |
+| SAST Findings | 183 |
 | Scanner Cost | $0 (Free Tier) |
 
 ## Compliance Scorecard
