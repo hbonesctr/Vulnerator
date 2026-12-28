@@ -1,0 +1,203 @@
+﻿<UserControl x:Class="Vulnerator.View.UI.ConfigurationReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:Converters="clr-namespace:Vulnerator.View.Converter"
+             xmlns:IconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors">
+    <!--  Reporting > Configuration Management. Only the group filter applies to these reports. Uses ReportingViewModel.  -->
+    <UserControl.Resources>
+        <Converters:MultiValueConverter x:Key="MultiValueConverter" />
+        <Converters:IsNullToCollapsedConverter x:Key="IsNullToCollapsedConverter" />
+        <Converters:BooleanToCollapsedConverter x:Key="BooleanToCollapsedConverter" />
+    </UserControl.Resources>
+    <Grid Margin="5,0,5,5">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <DataGrid Grid.Row="0"
+                  Grid.Column="0"
+                  Margin="0,5,5,0"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch"
+                  CanUserReorderColumns="True"
+                  CanUserResizeColumns="True"
+                  ItemsSource="{Binding ConfigurationReports, Mode=TwoWay}"
+                  SelectedItem="{Binding SelectedConfigurationReport}"
+                  Style="{StaticResource GreyBorderedDataGridStyle}"
+                  VerticalScrollBarVisibility="Auto">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox Margin="5,0,0,0"
+                                      HorizontalAlignment="Center"
+                                      Command="{Binding DataContext.SetReportIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
+                                      IsChecked="{Binding IsReportSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      Style="{StaticResource CustomCheckBox}">
+                                <CheckBox.CommandParameter>
+                                    <MultiBinding Converter="{StaticResource MultiValueConverter}">
+                                        <Binding Path="RequiredReportUserSelection_ID" />
+                                        <Binding Path="IsChecked"
+                                                 RelativeSource="{RelativeSource Mode=Self}" />
+                                    </MultiBinding>
+                                </CheckBox.CommandParameter>
+                            </CheckBox>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Width="Auto"
+                                    Binding="{Binding RequiredReport.DisplayedReportName}"
+                                    Header="Report Name"
+                                    HeaderStyle="{StaticResource CustomCenterAlignedDataGridHeaderStyle}" />
+                <DataGridTextColumn Width="Auto"
+                                    Binding="{Binding RequiredReport.ReportType}"
+                                    Header="Report Type"
+                                    HeaderStyle="{StaticResource CustomCenterAlignedDataGridHeaderStyle}" />
+                <DataGridTemplateColumn Width="Auto">
+
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Margin="{StaticResource MarginAll5}"
+                                    Command="{Binding Path=DataContext.GenerateSingleVulnerabilityReportCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type DataGrid}}}"
+                                    CommandParameter="{Binding RequiredReport_ID}">
+                                <IconPacks:Material Kind="FileDownloadOutline" />
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+            <b:Interaction.Triggers>
+                <b:EventTrigger EventName="SelectionChanged">
+                    <b:InvokeCommandAction Command="{Binding ConfigurationReportSelectionChangedCommand}"
+                                           CommandParameter="{Binding Path=SelectedItem, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}" />
+                </b:EventTrigger>
+            </b:Interaction.Triggers>
+        </DataGrid>
+        <ScrollViewer Grid.Row="0"
+                      Grid.Column="1"
+                      Margin="{StaticResource MarginLeft5}"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Label Style="{StaticResource SecondLevelHeaderStyle}">Global Settings</Label>
+                <TextBlock Margin="{StaticResource MarginLeftTop5}"
+                           Text="These reports list the devices in the selected groups. The global groups are shared with the Vulnerabilities reports."
+                           TextWrapping="Wrap" />
+                <Label Style="{StaticResource ThirdLevelHeaderStyle}">Global Group</Label>
+                <DataGrid MaxHeight="275"
+                          ItemsSource="{Binding GlobalReportGroupSettings, Mode=TwoWay}"
+                          Style="{StaticResource GreyBorderedDataGridStyle}"
+                          Margin="{StaticResource MarginLeftTopRight5}">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="Auto"
+                                            HeaderStyle="{StaticResource CustomLeftAlignedDataGridHeaderStyle}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox Margin="{StaticResource MarginLeft5}"
+                                          HorizontalAlignment="Center"
+                                          Command="{Binding DataContext.SetReportGroupIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
+                                          IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          Style="{StaticResource CustomCheckBox}">
+                                        <CheckBox.CommandParameter>
+                                            <MultiBinding Converter="{StaticResource MultiValueConverter}">
+                                                <Binding Path="ReportGroupUserSettings_ID" />
+                                                <Binding Path="IsChecked"
+                                                     RelativeSource="{RelativeSource Mode=Self}" />
+                                            </MultiBinding>
+                                        </CheckBox.CommandParameter>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Width="Auto"
+                                        Binding="{Binding Group.GroupName}"
+                                        Header="Group"
+                                        HeaderStyle="{StaticResource CustomLeftAlignedDataGridHeaderStyle}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <StackPanel Margin="{StaticResource MarginTop10}"
+                            Visibility="{Binding SelectedConfigurationReport, Converter={StaticResource IsNullToCollapsedConverter}, FallbackValue=Collapsed}">
+                    <Label Style="{StaticResource SecondLevelHeaderStyle}">Per Report Settings</Label>
+                    <TextBlock Margin="{StaticResource MarginLeftTop5}"
+                               FontWeight="Bold"
+                               Text="{Binding SelectedConfigurationReport.RequiredReport.DisplayedReportName}" />
+                    <Label Style="{StaticResource ThirdLevelHeaderStyle}">Selected Report Group</Label>
+                    <CheckBox x:Name="ConfigurationUseGlobalGroup"
+                              Margin="{StaticResource MarginLeftTop5}"
+                              Command="{Binding SetConfigurationUseGlobalGroupCommand}"
+                              CommandParameter="{Binding Path=IsChecked, RelativeSource={RelativeSource Mode=Self}}"
+                              Content="Use Global Value"
+                              IsChecked="{Binding ConfigurationReportUseGlobalValueUserSettings.UseGlobalGroupValue, Mode=OneWay, FallbackValue=True}" />
+                    <DataGrid MaxHeight="275"
+                              ItemsSource="{Binding ConfigurationReportGroupSettings, Mode=TwoWay}"
+                              Style="{StaticResource GreyBorderedDataGridStyle}"
+                              Visibility="{Binding ElementName=ConfigurationUseGlobalGroup, Path=IsChecked, Converter={StaticResource BooleanToCollapsedConverter}, FallbackValue=Collapsed}"
+                              Margin="{StaticResource MarginLeftTopRight5}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="Auto"
+                                                HeaderStyle="{StaticResource CustomLeftAlignedDataGridHeaderStyle}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Margin="{StaticResource MarginLeft5}"
+                                              HorizontalAlignment="Center"
+                                              Command="{Binding DataContext.SetReportGroupIsSelectedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              Style="{StaticResource CustomCheckBox}">
+                                            <CheckBox.CommandParameter>
+                                                <MultiBinding Converter="{StaticResource MultiValueConverter}">
+                                                    <Binding Path="ReportGroupUserSettings_ID" />
+                                                    <Binding Path="IsChecked"
+                                                         RelativeSource="{RelativeSource Mode=Self}" />
+                                                </MultiBinding>
+                                            </CheckBox.CommandParameter>
+                                        </CheckBox>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Width="Auto"
+                                            Binding="{Binding Group.GroupName}"
+                                            Header="Group"
+                                            HeaderStyle="{StaticResource CustomLeftAlignedDataGridHeaderStyle}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <Button Grid.Row="1"
+                Grid.Column="0"
+                Margin="0,5,5,0"
+                HorizontalAlignment="Left"
+                Command="{Binding GenerateAllConfigurationReportsCommand}"
+                Content="Launch Selected Reports" />
+        <Grid Grid.Row="1"
+              Grid.Column="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="1"
+                    Width="Auto"
+                    MinWidth="{Binding ElementName=DiscardReportChangesButton, Path=ActualWidth}"
+                    Margin="0,5,2.5,0"
+                    HorizontalAlignment="Center"
+                    Command="{Binding UpdateConfigurationReportCommand}"
+                    Content="Update Report"
+                    IsEnabled="{Binding ConfigurationReportHasChanges}"
+                    ToolTip="Keep the changes made to the selected report's settings" />
+            <Button x:Name="DiscardReportChangesButton"
+                    Grid.Column="2"
+                    Width="Auto"
+                    Margin="2.5,5,0,0"
+                    HorizontalAlignment="Center"
+                    Command="{Binding DiscardConfigurationReportChangesCommand}"
+                    Content="Discard Changes"
+                    IsEnabled="{Binding ConfigurationReportHasChanges}"
+                    ToolTip="Undo the changes made to the selected report's settings since it was selected or last updated" />
+        </Grid>
+    </Grid>
+</UserControl>

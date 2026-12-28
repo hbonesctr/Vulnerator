@@ -15,7 +15,7 @@ using System.Windows.Threading;
 using Vulnerator.Model.DataAccess;
 using Vulnerator.View.UI.ConfigurationManagement;
 
-public static class MergeHardwareDriver
+public static partial class MergeHardwareDriver
 {
     private static readonly List<string> failures = new List<string>();
     private static Dispatcher ui;
@@ -24,7 +24,7 @@ public static class MergeHardwareDriver
     private static int shot;
     private static volatile string step = "start";
 
-    public static string[] Run(string screenshots, Action useTestSettings)
+    public static string[] Run(string screenshots, Action useTestSettings, bool reporting)
     {
         outDir = screenshots;
         Application.ResourceAssembly = typeof(Vulnerator.App).Assembly;
@@ -45,7 +45,7 @@ public static class MergeHardwareDriver
         host.Show();
         Thread driver = new Thread(() =>
         {
-            try { Drive(); }
+            try { if (reporting) DriveReporting(); else Drive(); }
             catch (Exception exception) { Check(false, "the steps ran: " + exception); Shot("error"); }
             ui.BeginInvokeShutdown(DispatcherPriority.Send);
         });

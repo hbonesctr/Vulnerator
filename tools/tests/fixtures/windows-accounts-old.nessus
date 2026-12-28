@@ -1,0 +1,54 @@
+<?xml version="1.0" ?>
+<!-- Synthetic ACAS/Nessus scan with Windows account plugins for Vulnerator tests. Contains no real system data. -->
+<NessusClientData_v2>
+<Policy><policyName>Synthetic Test Policy</policyName></Policy>
+<Report name="Synthetic Account Scan" xmlns:cm="http://www.nessus.org/cm">
+<ReportHost name="10.1.4.1"><HostProperties>
+<tag name="HOST_END">Thu Oct  1 10:05:00 2026</tag>
+<tag name="operating-system">Microsoft Windows Server 2022 Standard</tag>
+<tag name="host-ip">10.1.4.1</tag>
+<tag name="host-fqdn">winhost01.example.test</tag>
+<tag name="hostname">winhost01</tag>
+<tag name="netbios-name">WINHOST01</tag>
+<tag name="HOST_START">Thu Oct  1 10:00:00 2026</tag>
+</HostProperties>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="0" pluginID="10860" pluginName="SMB Use Host SID to Enumerate Local Users" pluginFamily="Windows : User management">
+<description>Synthetic test result.</description>
+<plugin_modification_date>2026/01/05</plugin_modification_date>
+<plugin_name>SMB Use Host SID to Enumerate Local Users</plugin_name>
+<plugin_publication_date>2002/03/17</plugin_publication_date>
+<plugin_type>local</plugin_type>
+<risk_factor>None</risk_factor>
+<script_version>1.50</script_version>
+<solution>n/a</solution>
+<synopsis>Synthetic test result.</synopsis>
+<plugin_output>
+  - Administrator (id 500, Administrator account)
+  - svc.old (id 1001)
+
+Note that, in addition to the Administrator and Guest accounts, Nessus
+has only checked for local users with UIDs between 1000 and 1200.
+</plugin_output>
+</ReportItem>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="0" pluginID="10911" pluginName="Microsoft Windows - Local Users Information : Automatically Disabled Accounts" pluginFamily="Windows : User management">
+<description>Synthetic test result.</description>
+<plugin_modification_date>2026/01/05</plugin_modification_date>
+<plugin_name>Microsoft Windows - Local Users Information : Automatically Disabled Accounts</plugin_name>
+<plugin_publication_date>2002/03/17</plugin_publication_date>
+<plugin_type>local</plugin_type>
+<risk_factor>None</risk_factor>
+<script_version>1.50</script_version>
+<solution>n/a</solution>
+<synopsis>Synthetic test result.</synopsis>
+<plugin_output>
+The following local user account has been automatically disabled :
+
+  - svc.old
+
+Note that, in addition to the Administrator and Guest accounts, Nessus
+has only checked for local users with UIDs between 1000 and 1200.
+</plugin_output>
+</ReportItem>
+</ReportHost>
+</Report>
+</NessusClientData_v2>

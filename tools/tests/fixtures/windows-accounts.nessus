@@ -1,0 +1,109 @@
+<?xml version="1.0" ?>
+<!-- Synthetic ACAS/Nessus scan with Windows account plugins for Vulnerator tests. Contains no real system data. -->
+<NessusClientData_v2>
+<Policy><policyName>Synthetic Test Policy</policyName></Policy>
+<Report name="Synthetic Account Scan" xmlns:cm="http://www.nessus.org/cm">
+<ReportHost name="10.1.4.1"><HostProperties>
+<tag name="HOST_END">Wed Oct 28 10:05:00 2026</tag>
+<tag name="operating-system">Microsoft Windows Server 2022 Standard</tag>
+<tag name="host-ip">10.1.4.1</tag>
+<tag name="host-fqdn">winhost01.example.test</tag>
+<tag name="hostname">winhost01</tag>
+<tag name="netbios-name">WINHOST01</tag>
+<tag name="HOST_START">Wed Oct 28 10:00:00 2026</tag>
+</HostProperties>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="0" pluginID="10860" pluginName="SMB Use Host SID to Enumerate Local Users" pluginFamily="Windows : User management">
+<description>Synthetic test result.</description>
+<plugin_modification_date>2026/01/05</plugin_modification_date>
+<plugin_name>SMB Use Host SID to Enumerate Local Users</plugin_name>
+<plugin_publication_date>2002/03/17</plugin_publication_date>
+<plugin_type>local</plugin_type>
+<risk_factor>None</risk_factor>
+<script_version>1.50</script_version>
+<solution>n/a</solution>
+<synopsis>Synthetic test result.</synopsis>
+<plugin_output>
+  - Administrator (id 500, Administrator account)
+  - Guest (id 501, Guest account)
+  - svc-backup (id 1001)
+
+Note that, in addition to the Administrator and Guest accounts, Nessus
+has only checked for local users with UIDs between 1000 and 1200.
+</plugin_output>
+</ReportItem>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="0" pluginID="10913" pluginName="Microsoft Windows - Local Users Information : Disabled Accounts" pluginFamily="Windows : User management">
+<description>Synthetic test result.</description>
+<plugin_modification_date>2026/01/05</plugin_modification_date>
+<plugin_name>Microsoft Windows - Local Users Information : Disabled Accounts</plugin_name>
+<plugin_publication_date>2002/03/17</plugin_publication_date>
+<plugin_type>local</plugin_type>
+<risk_factor>None</risk_factor>
+<script_version>1.50</script_version>
+<solution>n/a</solution>
+<synopsis>Synthetic test result.</synopsis>
+<plugin_output>
+The following local user account has been disabled :
+
+  - Guest
+
+Note that, in addition to the Administrator and Guest accounts, Nessus
+has only checked for local users with UIDs between 1000 and 1200.
+</plugin_output>
+</ReportItem>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="0" pluginID="10916" pluginName="Microsoft Windows - Local Users Information : Passwords Never Expire" pluginFamily="Windows : User management">
+<description>Synthetic test result.</description>
+<plugin_modification_date>2026/01/05</plugin_modification_date>
+<plugin_name>Microsoft Windows - Local Users Information : Passwords Never Expire</plugin_name>
+<plugin_publication_date>2002/03/17</plugin_publication_date>
+<plugin_type>local</plugin_type>
+<risk_factor>None</risk_factor>
+<script_version>1.50</script_version>
+<solution>n/a</solution>
+<synopsis>Synthetic test result.</synopsis>
+<plugin_output>
+The following local users have passwords that never expire :
+
+  - Administrator
+  - svc-backup
+
+Note that, in addition to the Administrator and Guest accounts, Nessus
+has only checked for local users with UIDs between 1000 and 1200.
+</plugin_output>
+</ReportItem>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="0" pluginID="10902" pluginName="Microsoft Windows 'Administrators' Group User List" pluginFamily="Windows : User management">
+<description>Synthetic test result.</description>
+<plugin_modification_date>2026/01/05</plugin_modification_date>
+<plugin_name>Microsoft Windows 'Administrators' Group User List</plugin_name>
+<plugin_publication_date>2002/03/17</plugin_publication_date>
+<plugin_type>local</plugin_type>
+<risk_factor>None</risk_factor>
+<script_version>1.50</script_version>
+<solution>n/a</solution>
+<synopsis>Synthetic test result.</synopsis>
+<plugin_output>
+The following users are members of the 'Administrators' group :
+
+  - WINHOST01\Administrator (User)
+  - EXAMPLE\Domain Admins (Group)
+  - EXAMPLE\jdoe (User)
+</plugin_output>
+</ReportItem>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="0" pluginID="10904" pluginName="Microsoft Windows 'Backup Operators' Group User List" pluginFamily="Windows : User management">
+<description>Synthetic test result.</description>
+<plugin_modification_date>2026/01/05</plugin_modification_date>
+<plugin_name>Microsoft Windows 'Backup Operators' Group User List</plugin_name>
+<plugin_publication_date>2002/03/17</plugin_publication_date>
+<plugin_type>local</plugin_type>
+<risk_factor>None</risk_factor>
+<script_version>1.50</script_version>
+<solution>n/a</solution>
+<synopsis>Synthetic test result.</synopsis>
+<plugin_output>
+The following user is a member of the 'Backup Operators' group :
+
+  - WINHOST01\svc-backup (User)
+</plugin_output>
+</ReportItem>
+</ReportHost>
+</Report>
+</NessusClientData_v2>

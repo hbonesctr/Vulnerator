@@ -61,6 +61,21 @@ VALUES (8,
         'True',
         'Vulnerability Management');
 
+-- Configuration Management reports (their own tab on the Reporting page).
+INSERT OR IGNORE INTO RequiredReports
+VALUES (9,
+        'OS Breakdown',
+        'Excel',
+        'True',
+        'Configuration Management');
+
+INSERT OR IGNORE INTO RequiredReports
+VALUES (10,
+        'User Breakdown',
+        'Excel',
+        'True',
+        'Configuration Management');
+
 -- INSERT INTO RequiredReports
 -- VALUES (NULL,
 --         'Excel Summary',
@@ -81,20 +96,6 @@ VALUES (8,
 --         'Excel',
 --         'True',
 --         'Vulnerability Management');
--- 
--- INSERT INTO RequiredReports
--- VALUES (NULL,
---         'OS Breakdown',
---         'Excel',
---         'False',
---         'Configuration Management');
--- 
--- INSERT INTO RequiredReports
--- VALUES (NULL,
---         'User Breakdown',
---         'Excel',
---         'False',
---         'Configuration Management');
 -- 
 -- INSERT INTO RequiredReports
 -- VALUES (NULL,
