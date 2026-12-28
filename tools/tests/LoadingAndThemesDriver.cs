@@ -37,6 +37,8 @@ public static class LoadingAndThemesDriver
         outDir = screenshots;
         workDir = work;
         Application.ResourceAssembly = typeof(Vulnerator.App).Assembly;
+        // Nothing to import here; importing would also save a settings file for powershell.exe that breaks later scripts.
+        if (Settings().Properties["UpgradeSettings"] != null) Settings()["UpgradeSettings"] = false;
         app = new Vulnerator.App();
         app.InitializeComponent();
         app.DispatcherUnhandledException += (s, e) => { Check(false, "no unexpected error: " + e.Exception); e.Handled = true; };
@@ -77,8 +79,8 @@ public static class LoadingAndThemesDriver
         {
             uiThread = GetCurrentThreadId();
             splash.Activate();
-            Setting("Theme", "PowerShell");
-            Setting("Accent", "Cobalt");
+            Settings()["Theme"] = "PowerShell";
+            Settings()["Accent"] = "Cobalt";
             LoadingViewModel loading = ((ViewModelLocator)app.FindResource("Locator")).Loading;
             loading.PropertyChanged += (s, e) => { lock (texts) texts.Add(loading.LoadingActionText); };
             SplashViewModel model = (SplashViewModel)splash.DataContext;
@@ -175,10 +177,9 @@ public static class LoadingAndThemesDriver
         return theme.LibraryThemes.SelectMany(l => l.Resources.MergedDictionaries).SelectMany(d => d.Keys.Cast<object>()).Select(k => k.ToString()).Distinct().ToList();
     }
 
-    private static void Setting(string name, string value)
+    private static ApplicationSettingsBase Settings()
     {
-        object settings = typeof(Vulnerator.App).Assembly.GetType("Vulnerator.Properties.Settings", true).GetProperty("Default", BindingFlags.Public | BindingFlags.Static).GetValue(null, null);
-        ((ApplicationSettingsBase)settings)[name] = value;
+        return (ApplicationSettingsBase)typeof(Vulnerator.App).Assembly.GetType("Vulnerator.Properties.Settings", true).GetProperty("Default", BindingFlags.Public | BindingFlags.Static).GetValue(null, null);
     }
 
     /// <summary>Whether the main thread gets to other work within the time given.</summary>
