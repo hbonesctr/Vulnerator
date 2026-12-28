@@ -161,6 +161,7 @@ namespace Vulnerator.ViewModel
                 // The user must be known before the database is checked: report settings are created for this user.
                 Properties.Settings.Default.ActiveUser = Environment.UserName;
                 databaseBuilder = new DatabaseBuilder();
+                Messenger.Default.Send("Preparing the pages", MessengerToken.LoadingTextUpdated);
                 VersionTest();
                 Messenger.Default.Register<GuiFeedback>(this, (guiFeedback) => UpdateGui(guiFeedback));
                 LogWriter.LogStatusUpdate("'UpdateGui' Messenger registered.");
@@ -325,7 +326,7 @@ namespace Vulnerator.ViewModel
                 Theme appStyle = ThemeManager.Current.DetectTheme(Application.Current);
                 Notification notification = new Notification
                 {
-                    Accent = appStyle.Resources["MahApps.Colors.AccentBrush"].ToString(),
+                    Accent = appStyle.Resources["MahApps.Brushes.Accent"].ToString(),
                     Background = appStyle.Resources["MahApps.Brushes.Window.Background"].ToString(),
                     Badge = "Info",
                     Foreground = appStyle.Resources["MahApps.Brushes.Text"].ToString(),

@@ -41,10 +41,7 @@ namespace Vulnerator
                 splashWindow.Show();
             }
             else
-            {
-                MainWindow mainWindow = new MainWindow();
-                mainWindow.Show();
-            }
+            { LoadingScreen.OpenMainWindow(); }
         }
 
         /// <summary>
