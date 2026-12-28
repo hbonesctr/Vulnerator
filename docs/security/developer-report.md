@@ -4,9 +4,9 @@
 |---|---|
 | Repository | `hbonesctr/Vulnerator` |
 | Branch | `master` |
-| Commit | `c1f4250` |
-| Scan Date | 2026-12-28 19:10 UTC |
-| Run Number | #214 |
+| Commit | `40fbf3c` |
+| Scan Date | 2026-12-28 19:33 UTC |
+| Run Number | #237 |
 | Scanner Version | Open Source Software (OSS) Security Scanner v2.3 |
 
 > 📋 **REPORT USE NOTICE**
@@ -35,7 +35,7 @@
 | Vulnerabilities — High | 0 |
 | Vulnerabilities — Medium | 0 |
 | Vulnerabilities — Low | 0 |
-| SAST Findings (Semgrep) | 183 |
+| SAST Findings (Semgrep) | 180 |
 
 ## Vulnerability Findings
 
@@ -82,24 +82,6 @@
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
 - **File:** `Model/BusinessLogic/EmassAssessmentProcedureImporter.cs:151`
-- **Severity:** ERROR
-- **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
-
-### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
-
-- **File:** `Model/BusinessLogic/OpenXmlReportCreator.cs:182`
-- **Severity:** ERROR
-- **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
-
-### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
-
-- **File:** `Model/BusinessLogic/OpenXmlReportCreator.cs:1432`
-- **Severity:** ERROR
-- **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
-
-### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
-
-- **File:** `Model/BusinessLogic/OpenXmlReportCreator.cs:1623`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
