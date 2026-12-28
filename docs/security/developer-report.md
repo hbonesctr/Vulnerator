@@ -4,9 +4,9 @@
 |---|---|
 | Repository | `hbonesctr/Vulnerator` |
 | Branch | `master` |
-| Commit | `1f46304` |
-| Scan Date | 2026-12-28 20:00 UTC |
-| Run Number | #247 |
+| Commit | `df319ca` |
+| Scan Date | 2026-12-28 20:12 UTC |
+| Run Number | #252 |
 | Scanner Version | Open Source Software (OSS) Security Scanner v2.3 |
 
 > 📋 **REPORT USE NOTICE**
@@ -35,7 +35,7 @@
 | Vulnerabilities — High | 0 |
 | Vulnerabilities — Medium | 0 |
 | Vulnerabilities — Low | 0 |
-| SAST Findings (Semgrep) | 180 |
+| SAST Findings (Semgrep) | 187 |
 
 ## Vulnerability Findings
 
@@ -381,97 +381,97 @@
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/AssetEditor.cs:258`
+- **File:** `Model/DataAccess/AssetEditor.cs:259`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/AssetEditor.cs:330`
+- **File:** `Model/DataAccess/AssetEditor.cs:331`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/AssetEditor.cs:338`
+- **File:** `Model/DataAccess/AssetEditor.cs:339`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/AssetEditor.cs:436`
+- **File:** `Model/DataAccess/AssetEditor.cs:437`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:127`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:128`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:136`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:137`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:481`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:482`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:791`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:792`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:804`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:805`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:823`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:824`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:831`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:832`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:839`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:840`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:850`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:851`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:856`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:857`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:860`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:861`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseBuilder.cs:865`
+- **File:** `Model/DataAccess/DatabaseBuilder.cs:866`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
@@ -1077,7 +1077,7 @@
 
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
-- **File:** `Model/DataAccess/DatabaseInterface.cs:1764`
+- **File:** `Model/DataAccess/DatabaseInterface.cs:1767`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 
@@ -1114,6 +1114,48 @@
 ### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
 
 - **File:** `Model/DataAccess/ImportFacts.cs:77`
+- **Severity:** ERROR
+- **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
+
+### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
+
+- **File:** `Model/DataAccess/RmfPackageEditor.cs:521`
+- **Severity:** ERROR
+- **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
+
+### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
+
+- **File:** `Model/DataAccess/RmfPackageEditor.cs:538`
+- **Severity:** ERROR
+- **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
+
+### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
+
+- **File:** `Model/DataAccess/RmfPackageEditor.cs:586`
+- **Severity:** ERROR
+- **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
+
+### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
+
+- **File:** `Model/DataAccess/RmfPackageEditor.cs:700`
+- **Severity:** ERROR
+- **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
+
+### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
+
+- **File:** `Model/DataAccess/RmfPackageEditor.cs:708`
+- **Severity:** ERROR
+- **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
+
+### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
+
+- **File:** `Model/DataAccess/RmfSchema.cs:60`
+- **Severity:** ERROR
+- **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
+
+### csharp.lang.security.sqli.csharp-sqli.csharp-sqli
+
+- **File:** `Model/DataAccess/RmfSchema.cs:71`
 - **Severity:** ERROR
 - **Message:** Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.
 

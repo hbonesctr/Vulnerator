@@ -4,8 +4,8 @@
 | Field | Value |
 |---|---|
 | Repository | `hbonesctr/Vulnerator` |
-| Scan Date | 2026-12-28 20:00 UTC |
-| Run Number | #247 |
+| Scan Date | 2026-12-28 20:12 UTC |
+| Run Number | #252 |
 | Analyst Reference | SCA-20261228 |
 
 > 📋 **REPORT USE NOTICE**
@@ -35,7 +35,7 @@
 | DISA CAT I findings | 0 |
 | DISA CAT II findings | 0 |
 | DISA CAT III findings | 0 |
-| SAST findings | 180 |
+| SAST findings | 187 |
 
 ## Vulnerability Analysis
 

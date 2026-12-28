@@ -1,8 +1,8 @@
 {
-  "scanned_at": "2026-12-28T20:00:38Z",
-  "version": "7.5.2-dev.1f46304",
-  "commit": "1f46304",
-  "run_url": "https://github.com/hbonesctr/Vulnerator/actions/runs/52372792669",
+  "scanned_at": "2026-12-28T20:12:40Z",
+  "version": "7.5.2-dev.df319ca",
+  "commit": "df319ca",
+  "run_url": "https://github.com/hbonesctr/Vulnerator/actions/runs/52374682328",
   "release_asset": "",
   "components": 63,
   "dependency_findings": 0,
@@ -16,9 +16,9 @@
   },
   "kev": 0,
   "fixable": 0,
-  "code_findings": 180,
+  "code_findings": 187,
   "code_by_severity": {
-    "ERROR": 180,
+    "ERROR": 187,
     "WARNING": 0,
     "INFO": 0
   },
