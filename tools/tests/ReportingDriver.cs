@@ -9,7 +9,8 @@ using Vulnerator.ViewModel;
 // The Reporting page, driven with the mouse. Shares the window and helpers of MergeHardwareDriver.cs.
 public static partial class MergeHardwareDriver
 {
-    private const string OffGroups = "SELECT COUNT(*) FROM ReportGroupUserSettings WHERE IsSelected = 'False' AND RequiredReport_ID = ";
+    // The user set in Test-MergeHardware.ps1; the database also has the settings of the Windows user.
+    private const string OffGroups = "SELECT COUNT(*) FROM ReportGroupUserSettings WHERE IsSelected = 'False' AND UserName = 'merge-test' AND RequiredReport_ID = ";
 
     private static void DriveReporting()
     {
@@ -55,7 +56,7 @@ public static partial class MergeHardwareDriver
     /// <summary>Turns off the global group, unticks a group, discards; then changes again and keeps it.</summary>
     private static void ChangeAndUndo(string reportId, Func<FrameworkElement> useGlobalGroup, string name)
     {
-        string usesGlobal = "SELECT COUNT(*) FROM ReportUseGlobalValueUserSettings WHERE UseGlobalGroupValue = 'True' AND RequiredReport_ID = " + reportId;
+        string usesGlobal = "SELECT COUNT(*) FROM ReportUseGlobalValueUserSettings WHERE UseGlobalGroupValue = 'True' AND UserName = 'merge-test' AND RequiredReport_ID = " + reportId;
         step = "changing the " + name + " report";
         Click(useGlobalGroup());
         Thread.Sleep(1000);
