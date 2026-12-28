@@ -342,6 +342,26 @@ namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
             }, null);
         });
 
+        /// <summary>The Bulk Process panel: the same change to every ticked entry.</summary>
+        public void BulkUpdate(List<Model.Entity.Software> software, BulkValues values)
+        {
+            List<long> ids = software.Select(s => s.Software_ID).ToList();
+            Model.Entity.Software changes = new Model.Entity.Software
+            {
+                IsOS_OrFirmware = values.Text("IsOsOrFirmware"),
+                HasCustomCode = values.Text("HasCustomCode"),
+                IA_OrIA_Enabled = values.Text("IsIa"),
+                FAM_Accepted = values.Text("FamAccepted"),
+                ExternallyAuthorized = values.Text("ExternallyAuthorized"),
+                ReportInAccreditationGlobal = values.Text("ReportInAccreditation"),
+                ApprovedForBaselineGlobal = values.Text("ApprovedForBaseline"),
+                BaselineApproverGlobal = values.Text("BaselineApprover"),
+                DADMS_Disposition = values.Text("DadmsDisposition"),
+                SoftwareFunction = values.Text("Function")
+            };
+            RunEdit("Bulk Process", () => { BulkEditor.UpdateSoftware(ids, changes, values.Number("AddHardware"), values.Number("RemoveHardware")); return 0; }, SelectedSoftware?.Software_ID);
+        }
+
         /// <summary>Splits entries that hold several programs on separate lines into one entry per program.</summary>
         public RelayCommand SplitCombinedSoftwareCommand => new RelayCommand(() =>
         {

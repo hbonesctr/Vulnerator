@@ -378,6 +378,8 @@
     <Compile Include="View\UI\AddOnViews.cs" />
     <Compile Include="Model\BusinessLogic\Reports\OpenXmlStylesheetCreator.cs" />
     <Compile Include="Model\DataAccess\AssetEditor.cs" />
+    <Compile Include="Model\DataAccess\BulkEditor.cs" />
+    <Compile Include="Model\Entity\ITickable.cs" />
     <Compile Include="Model\DataAccess\DatabaseBuilder.cs" />
     <Compile Include="Model\DataAccess\DatabaseContext.cs" />
     <Compile Include="Model\DataAccess\DatabaseInterface.cs" />
@@ -506,6 +508,7 @@
     <Compile Include="ViewModel\ThemeViewModel.cs" />
     <Compile Include="ViewModel\UserGuideViewModel.cs" />
     <Compile Include="ViewModel\ViewModelHelper\GuiFeedback.cs" />
+    <Compile Include="ViewModel\ViewModelHelper\BulkValues.cs" />
     <Compile Include="ViewModel\ViewModelHelper\DeleteConfirmation.cs" />
     <Compile Include="ViewModel\ViewModelLocator.cs" />
     <Compile Include="ViewModel\VulnerabilityViewModel.cs" />
@@ -573,7 +576,9 @@
     <Compile Include="View\UI\VulnerabilityManagementView.xaml.cs">
       <DependentUpon>VulnerabilityManagementView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\ViewHelper\BulkProcessPanel.cs" />
     <Compile Include="View\ViewHelper\CommandEnabledComboBox.cs" />
+    <Compile Include="View\ViewHelper\ListFilterPanel.cs" />
     <Compile Include="View\ViewHelper\DependencyProperties.cs" />
     <Compile Include="Model\BusinessLogic\WasspReader.cs" />
     <Compile Include="Model\BusinessLogic\XccdfReader.cs" />

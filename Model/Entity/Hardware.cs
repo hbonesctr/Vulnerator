@@ -8,7 +8,7 @@ using System.Linq;
 namespace Vulnerator.Model.Entity
 {
     [Table("Hardware")]
-    public class Hardware : INotifyPropertyChanged
+    public class Hardware : INotifyPropertyChanged, ITickable
     {
         public event PropertyChangedEventHandler PropertyChanged;
         

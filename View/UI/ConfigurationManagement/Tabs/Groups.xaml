@@ -32,7 +32,8 @@
                 <RowDefinition />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <DataGrid Grid.Row="0"
+            <DataGrid x:Name="groupsGrid"
+                      Grid.Row="0"
                       ItemsSource="{Binding GroupsList}"
                       SelectedItem="{Binding SelectedGroup, Mode=TwoWay}"
                       Style="{StaticResource GreyBorderedDataGridStyle}">
@@ -261,7 +262,63 @@
                 </StackPanel>
             </ScrollViewer>
         </Expander>
-        <!--  TODO: Implement Bulk Process Expander  -->
-        <!--  TODO: Implement Filter Expander  -->
+        <Expander x:Name="filterExpander"
+                  Grid.Column="2"
+                  Background="{DynamicResource MahApps.Brushes.Window.Background}"
+                  BorderThickness="0"
+                  ExpandDirection="Right"
+                  Style="{StaticResource CustomExpander}">
+            <Expander.Header>
+                <Label Foreground="{DynamicResource MahApps.Brushes.ThemeForeground}">
+                    <Label.LayoutTransform>
+                        <RotateTransform Angle="90" />
+                    </Label.LayoutTransform>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Margin="{StaticResource MarginAll5}"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Kind="FilterOutline"
+                                                    RotationAngle="270" />
+                        <TextBlock Style="{StaticResource ExpanderHeaderTextBlockStyle}"
+                                   Text="{Binding Header, ElementName=filterPanel}" />
+                    </StackPanel>
+                </Label>
+            </Expander.Header>
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <vh:ListFilterPanel x:Name="filterPanel"
+                                    Width="230"
+                                    Margin="{StaticResource MarginLeftRight5}" />
+            </ScrollViewer>
+        </Expander>
+        <Expander x:Name="bulkExpander"
+                  Grid.Column="3"
+                  Background="{DynamicResource MahApps.Brushes.Window.Background}"
+                  BorderThickness="0"
+                  ExpandDirection="Right"
+                  Style="{StaticResource CustomExpander}">
+            <Expander.Header>
+                <Label Foreground="{DynamicResource MahApps.Brushes.ThemeForeground}">
+                    <Label.LayoutTransform>
+                        <RotateTransform Angle="90" />
+                    </Label.LayoutTransform>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Margin="{StaticResource MarginAll5}"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Kind="CheckAll"
+                                                    RotationAngle="270" />
+                        <TextBlock Style="{StaticResource ExpanderHeaderTextBlockStyle}"
+                                   Text="Bulk Process" />
+                    </StackPanel>
+                </Label>
+            </Expander.Header>
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <vh:BulkProcessPanel x:Name="bulkPanel"
+                                    Width="230"
+                                    Margin="{StaticResource MarginLeftRight5}" />
+            </ScrollViewer>
+        </Expander>
     </Grid>
 </UserControl>

@@ -30,7 +30,8 @@
                 <RowDefinition />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <DataGrid Grid.Row="0"
+            <DataGrid x:Name="ppsGrid"
+                      Grid.Row="0"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       ItemsSource="{Binding PortsProtocolsServicesList}"
@@ -38,6 +39,17 @@
                       Style="{StaticResource GreyBorderedDataGridStyle}"
                       VerticalScrollBarVisibility="Auto">
                 <DataGrid.Columns>
+                    <DataGridTemplateColumn x:Name="ppsCheckBoxColumn"
+                                            Width="Auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox Margin="{StaticResource MarginLeft5}"
+                                          HorizontalAlignment="Center"
+                                          IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          Style="{StaticResource CustomCheckBox}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Width="Auto"
                                         Binding="{Binding Port}"
                                         Header="Port"
@@ -96,7 +108,8 @@
                                         Margin="{StaticResource MarginLeft5}"
                                         HorizontalAlignment="Right"
                                         Command="{Binding DeletePpsCommand}"
-                                        Content="Delete PPS" />
+                                        Content="Delete PPS"
+                                        ToolTip="Deletes the ticked rows, or the selected one when none is ticked" />
                 </Grid>
             </ScrollViewer>
         </Grid>
@@ -171,7 +184,63 @@
                 </StackPanel>
             </ScrollViewer>
         </Expander>
-        <!--  TODO: Implement Bulk Process Expander  -->
-        <!--  TODO: Implement Filter Expander  -->
+        <Expander x:Name="filterExpander"
+                  Grid.Column="2"
+                  Background="{DynamicResource MahApps.Brushes.Window.Background}"
+                  BorderThickness="0"
+                  ExpandDirection="Right"
+                  Style="{StaticResource CustomExpander}">
+            <Expander.Header>
+                <Label Foreground="{DynamicResource MahApps.Brushes.ThemeForeground}">
+                    <Label.LayoutTransform>
+                        <RotateTransform Angle="90" />
+                    </Label.LayoutTransform>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Margin="{StaticResource MarginAll5}"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Kind="FilterOutline"
+                                                    RotationAngle="270" />
+                        <TextBlock Style="{StaticResource ExpanderHeaderTextBlockStyle}"
+                                   Text="{Binding Header, ElementName=filterPanel}" />
+                    </StackPanel>
+                </Label>
+            </Expander.Header>
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <vh:ListFilterPanel x:Name="filterPanel"
+                                    Width="230"
+                                    Margin="{StaticResource MarginLeftRight5}" />
+            </ScrollViewer>
+        </Expander>
+        <Expander x:Name="bulkExpander"
+                  Grid.Column="3"
+                  Background="{DynamicResource MahApps.Brushes.Window.Background}"
+                  BorderThickness="0"
+                  ExpandDirection="Right"
+                  Style="{StaticResource CustomExpander}">
+            <Expander.Header>
+                <Label Foreground="{DynamicResource MahApps.Brushes.ThemeForeground}">
+                    <Label.LayoutTransform>
+                        <RotateTransform Angle="90" />
+                    </Label.LayoutTransform>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Margin="{StaticResource MarginAll5}"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Kind="CheckAll"
+                                                    RotationAngle="270" />
+                        <TextBlock Style="{StaticResource ExpanderHeaderTextBlockStyle}"
+                                   Text="Bulk Process" />
+                    </StackPanel>
+                </Label>
+            </Expander.Header>
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <vh:BulkProcessPanel x:Name="bulkPanel"
+                                    Width="230"
+                                    Margin="{StaticResource MarginLeftRight5}" />
+            </ScrollViewer>
+        </Expander>
     </Grid>
 </UserControl>
