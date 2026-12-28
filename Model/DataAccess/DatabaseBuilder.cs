@@ -117,6 +117,7 @@ namespace Vulnerator.Model.DataAccess
                     using (SQLiteCommand sqliteCommand = sqliteConnection.CreateCommand())
                     {
                         string[] resourceNames = Assembly.GetExecutingAssembly().GetManifestResourceNames();
+                        RmfSchema.Upgrade(sqliteCommand, name => _ddlReader.ReadDdl(name, assembly));
                         foreach (string name in resourceNames.Where(x =>
                             x.Contains("Vulnerator.Resources.DdlFiles.Tables.Create.")))
                         {

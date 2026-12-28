@@ -379,6 +379,11 @@
     <Compile Include="Model\BusinessLogic\Reports\OpenXmlStylesheetCreator.cs" />
     <Compile Include="Model\DataAccess\AssetEditor.cs" />
     <Compile Include="Model\DataAccess\BulkEditor.cs" />
+    <Compile Include="Model\DataAccess\RmfPackageEditor.cs" />
+    <Compile Include="Model\DataAccess\RmfSchema.cs" />
+    <Compile Include="Model\Rmf\RmfChoices.cs" />
+    <Compile Include="Model\Rmf\RmfPackage.cs" />
+    <Compile Include="Model\Rmf\RmfRows.cs" />
     <Compile Include="Model\DataAccess\CciMappingEditor.cs" />
     <Compile Include="Model\Entity\ITickable.cs" />
     <Compile Include="Model\DataAccess\DatabaseBuilder.cs" />
@@ -443,6 +448,9 @@
     <Compile Include="Model\Entity\ReportGroupUserSettings.cs" />
     <Compile Include="Model\Entity\ReportFindingTypeUserSettings.cs" />
     <Compile Include="Model\Entity\ReportRmfOverrideUserSettings.cs" />
+    <Compile Include="Model\Entity\GroupContactTitle.cs" />
+    <Compile Include="Model\Entity\SystemCategorizationInformationType.cs" />
+    <Compile Include="Model\Entity\SystemCategorizationInformationTypeImpactAdjustment.cs" />
     <Compile Include="Model\Entity\ReportStatusUserSettings.cs" />
     <Compile Include="Model\Entity\ReportSeverityUserSettings.cs" />
     <Compile Include="Model\Entity\ReportUseGlobalValueUserSettings.cs" />
@@ -821,6 +829,8 @@
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\ReportGroupIsSelected.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\RequiredGroups.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\ReportRmfOverrideUserSettings.ddl" />
+    <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\GroupsAssetTesting.ddl" />
+    <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\GroupsNIST_Controls.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\ReportUseGlobalValueUserSettings.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\RequiredReportUserGlobalSelections.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\RequiredReportUserRmfOverride.dml" />
@@ -1042,6 +1052,7 @@
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Insert\Data\ConfidentialityLevels.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Insert\Data\IntegrityLevels.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Insert\Data\Overlays.ddl" />
+    <EmbeddedResource Include="Resources\DdlFiles\Tables\Insert\Data\Titles.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Insert\Data\LifecycleStatuses.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Insert\Data\RequiredReports.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Insert\Data\PortsProtocolsServicesCleanup.ddl" />

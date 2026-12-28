@@ -1,14 +1,17 @@
 INSERT INTO
     AvailabilityLevels
-VALUES
-    (NULL, 'High');
+SELECT
+    NULL, 'High'
+WHERE NOT EXISTS (SELECT 1 FROM AvailabilityLevels WHERE AvailabilityLevel = 'High');
 
 INSERT INTO
     AvailabilityLevels
-VALUES
-    (NULL, 'Moderate');
+SELECT
+    NULL, 'Moderate'
+WHERE NOT EXISTS (SELECT 1 FROM AvailabilityLevels WHERE AvailabilityLevel = 'Moderate');
 
 INSERT INTO
     AvailabilityLevels
-VALUES
-    (NULL, 'Low');
+SELECT
+    NULL, 'Low'
+WHERE NOT EXISTS (SELECT 1 FROM AvailabilityLevels WHERE AvailabilityLevel = 'Low');

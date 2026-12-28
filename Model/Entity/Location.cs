@@ -38,9 +38,11 @@ namespace Vulnerator.Model.Entity
         [StringLength(25)]
         public string BuildingNumber { get; set; }
 
-        public long? FloorNumber { get; set; }
+        [StringLength(25)]
+        public string FloorNumber { get; set; }
 
-        public long? RoomNumber { get; set; }
+        [StringLength(25)]
+        public string RoomNumber { get; set; }
 
         [StringLength(50)]
         public string City { get; set; }
@@ -52,7 +54,8 @@ namespace Vulnerator.Model.Entity
         [StringLength(100)]
         public string Country { get; set; }
 
-        public long? ZipCode { get; set; }
+        [StringLength(10)]
+        public string ZipCode { get; set; }
 
         [StringLength(200)]
         public string APO_FPO { get; set; }

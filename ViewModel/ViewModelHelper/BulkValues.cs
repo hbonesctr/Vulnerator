@@ -20,6 +20,9 @@ namespace Vulnerator.ViewModel.ViewModelHelper
         public string Text(string key)
         { return values.TryGetValue(key, out object value) ? Convert.ToString(value) : null; }
 
+        public DateTime? Date(string key)
+        { return values.TryGetValue(key, out object value) ? value as DateTime? : null; }
+
         public long? Number(string key)
         { return values.TryGetValue(key, out object value) ? Convert.ToInt64(value) : (long?)null; }
     }

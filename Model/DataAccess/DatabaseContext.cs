@@ -41,6 +41,7 @@ namespace Vulnerator.Model.DataAccess
         public virtual DbSet<FindingType> FindingTypes { get; set; }
         public virtual DbSet<GoverningPolicy> GoverningPolicies { get; set; }
         public virtual DbSet<Group> Groups { get; set; }
+        public virtual DbSet<GroupContactTitle> GroupsContactsTitles { get; set; }
         public virtual DbSet<GroupMitigationOrConditionVulnerability> GroupsMitigationsOrConditionsVulnerabilities
         {
             get;
@@ -88,6 +89,8 @@ namespace Vulnerator.Model.DataAccess
         public virtual DbSet<SoftwareHardware> SoftwareHardwares { get; set; }
         public virtual DbSet<StepOneQuestionnaire> StepOneQuestionnaires { get; set; }
         public virtual DbSet<SystemCategorization> SystemCategorizations { get; set; }
+        public virtual DbSet<SystemCategorizationInformationType> SystemCategorizationInformationTypes { get; set; }
+        public virtual DbSet<SystemCategorizationInformationTypeImpactAdjustment> SystemCategorizationInformationTypesImpactAdjustments { get; set; }
         public virtual DbSet<TestReference> TestReferences { get; set; }
         public virtual DbSet<TestScheduleItem> TestScheduleItems { get; set; }
         public virtual DbSet<Title> Titles { get; set; }
@@ -110,6 +113,23 @@ namespace Vulnerator.Model.DataAccess
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
+            // Tables whose names are not the plural Entity Framework would make of the entity.
+            modelBuilder.Entity<AuthorizationToConnectOrInterim_ATC_PendingItem>().ToTable("AuthorizationToConnectOrInterim_ATC_PendingItems");
+            modelBuilder.Entity<Connectivity>().ToTable("Connectivity");
+            modelBuilder.Entity<ControlApplicabilityAssessment>().ToTable("ControlApplicabilityAssessment");
+            modelBuilder.Entity<ControlSelection>().ToTable("ControlSelection");
+            modelBuilder.Entity<DADMS_Network>().ToTable("DADMS_Networks");
+            modelBuilder.Entity<EntranceCriteria>().ToTable("EntranceCriteria");
+            modelBuilder.Entity<ExitCriteria>().ToTable("ExitCriteria");
+            modelBuilder.Entity<IA_Control>().ToTable("IA_Controls");
+            modelBuilder.Entity<IATA_Standard>().ToTable("IATA_Standards");
+            modelBuilder.Entity<NIST_Control>().ToTable("NIST_Controls");
+            modelBuilder.Entity<PIT_Determination>().ToTable("PIT_Determination");
+            modelBuilder.Entity<RelatedTesting>().ToTable("RelatedTesting");
+            modelBuilder.Entity<SCAP_Score>().ToTable("SCAP_Scores");
+            modelBuilder.Entity<StepOneQuestionnaire>().ToTable("StepOneQuestionnaire");
+            modelBuilder.Entity<SystemCategorization>().ToTable("SystemCategorization");
+
             modelBuilder.Entity<Contact>()
                 .HasMany(e => e.Certifications)
                 .WithMany(e => e.Contacts)
@@ -130,9 +150,9 @@ namespace Vulnerator.Model.DataAccess
                 .HasMany(e => e.Contacts)
                 .WithOptional(e => e.Organization);
 
-            modelBuilder.Entity<CustomTestCase>().HasRequired(e => e.CCI).WithMany(e => e.CustomTestCases);
+            modelBuilder.Entity<CustomTestCase>().HasRequired(e => e.CCI).WithMany(e => e.CustomTestCases).HasForeignKey(e => e.TestCase_CCI_ID);
 
-            modelBuilder.Entity<CCI>().HasMany(e => e.CustomTestCases).WithRequired(e => e.CCI);
+            modelBuilder.Entity<CCI>().HasMany(e => e.CustomTestCases).WithRequired(e => e.CCI).HasForeignKey(e => e.TestCase_CCI_ID);
 
             modelBuilder.Entity<EnumeratedWindowsUser>().HasMany(e => e.WindowsDomainUserSettings)
                 .WithMany(e => e.EnumeratedWindowsUsers)
@@ -245,7 +265,13 @@ namespace Vulnerator.Model.DataAccess
                     .MapLeftKey("Connection_ID")
                     .MapRightKey("Group_ID"));
 
-            // TODO: GroupsContactsTitles
+            modelBuilder.Entity<GroupContactTitle>().ToTable("GroupsContactsTitles");
+
+            modelBuilder.Entity<GroupContactTitle>().HasRequired(e => e.Group).WithMany(e => e.GroupsContactsTitles);
+
+            modelBuilder.Entity<GroupContactTitle>().HasRequired(e => e.Contact).WithMany(e => e.GroupsContactsTitles);
+
+            modelBuilder.Entity<GroupContactTitle>().HasRequired(e => e.Title).WithMany();
 
             modelBuilder.Entity<Group>().HasMany(e => e.IATA_Standards).WithMany(e => e.Groups)
                 .Map(e => e.ToTable("GroupsIATA_Standards")
@@ -650,7 +676,7 @@ namespace Vulnerator.Model.DataAccess
             modelBuilder.Entity<Software>().HasMany(e => e.SoftwareHardwares)
                 .WithRequired(e => e.Software);
 
-            modelBuilder.Entity<StepOneQuestionnaire>().HasOptional(e => e.BaselineLocation);
+            modelBuilder.Entity<StepOneQuestionnaire>().HasOptional(e => e.BaselineLocation).WithMany().HasForeignKey(e => e.BaselineLocation_ID);
 
             modelBuilder.Entity<StepOneQuestionnaire>().HasMany(e => e.AuthorizationConditions)
                 .WithMany(e => e.StepOneQuestionnaires)
@@ -719,7 +745,17 @@ namespace Vulnerator.Model.DataAccess
                     .MapLeftKey("SystemCategorization_ID")
                     .MapRightKey("GoverningPolicy_ID"));
 
-            // TODO: SystemCategorizationInformationTypesImpactAdjustments
+            modelBuilder.Entity<SystemCategorizationInformationType>().ToTable("SystemCategorizationInformationTypes")
+                .HasRequired(e => e.SystemCategorization).WithMany(e => e.InformationTypes);
+
+            modelBuilder.Entity<SystemCategorizationInformationType>().HasRequired(e => e.InformationType).WithMany();
+
+            modelBuilder.Entity<SystemCategorizationInformationTypeImpactAdjustment>().ToTable("SystemCategorizationInformationTypesImpactAdjustments")
+                .HasRequired(e => e.SystemCategorization).WithMany(e => e.ImpactAdjustments);
+
+            modelBuilder.Entity<SystemCategorizationInformationTypeImpactAdjustment>().HasRequired(e => e.InformationType).WithMany();
+
+            modelBuilder.Entity<SystemCategorizationInformationTypeImpactAdjustment>().HasRequired(e => e.ImpactAdjustment).WithMany();
 
             modelBuilder.Entity<SystemCategorization>().HasMany(e => e.InterconnectedSystems)
                 .WithMany(e => e.SystemCategorizations)

@@ -34,9 +34,12 @@ try {
 
     $probe = @'
 using System;
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using Vulnerator.Model.DataAccess;
+using Vulnerator.Model.Entity;
+using Vulnerator.Model.Rmf;
 
 public static class EntityFrameworkProbe
 {
@@ -67,6 +70,71 @@ public static class EntityFrameworkProbe
         }
     }
 
+    // An RMF package saved by the RMF page, read back through the model's mappings. Returns what is wrong, or nothing.
+    public static string Rmf()
+    {
+        long id;
+        using (DatabaseContext databaseContext = new DatabaseContext()) { id = databaseContext.Groups.AsNoTracking().OrderBy(g => g.Group_ID).First().Group_ID; }
+        RmfPackage package = RmfPackageEditor.Load(id);
+        RmfContact contact = new RmfContact { ContactFirstName = "Pat", ContactLastName = "Example", ContactEmail = "pat@example.test" };
+        package.Contacts.Add(contact);
+        package.Team[1].Contact = contact;
+        InformationTypeRow type = new InformationTypeRow { InfoTypeIdentifier = "C.3.5.1", InfoTypeName = "System Development", Description = "Source code", IsChecked = true };
+        type.Baseline.Confidentiality = "Low";
+        type.Adjusted.Confidentiality = "Moderate";
+        type.Justification.Confidentiality = "Test reason";
+        package.AddInformationType(type);
+        package.UpdateCategory();
+        package.Locations.Add(new LocationRow { IsChecked = true, LocationName = "Site", FloorNumber = "2B", ZipCode = "00501", IsBaselineLocation = true, IsDeploymentLocation = true });
+        package.Connectivities.Add(new ConnectivityRow { IsChecked = true, ConnectivityName = "NIPRNet", CommandCommunicationsSecurityDesignatorNumber = "CCSD1" });
+        package.Conditions.Add(new ConditionRow { AuthorizationCondition = "Condition", IsChecked = true });
+        package.PendingItems.Add(new PendingItemRow { AuthorizationToConnectOrInterim_ATC_PendingItem = "Pending", IsChecked = true });
+        package.Policies.Add(new PolicyRow { GoverningPolicyName = "Policy", IsChecked = true });
+        package.Scope = "Scope text";
+        package.SystemType = "Enclave";
+        RmfPackageEditor.Save(package);
+
+        List<string> wrong = new List<string>();
+        Action<bool, string> check = (right, name) => { if (!right) wrong.Add(name); };
+        using (DatabaseContext databaseContext = new DatabaseContext())
+        {
+            Group group = databaseContext.Groups.Include(g => g.GroupsContactsTitles.Select(l => l.Contact)).Include(g => g.GroupsContactsTitles.Select(l => l.Title))
+                .AsNoTracking().Single(g => g.Group_ID == id);
+            check(group.GroupsContactsTitles.Count == 1 && group.GroupsContactsTitles.First().Contact.ContactLastName == "Example" &&
+                group.GroupsContactsTitles.First().Title.TitleName == "Information System Security Manager", "Group > GroupsContactsTitles");
+            check(databaseContext.Contacts.Include(c => c.GroupsContactsTitles).AsNoTracking().ToList().Sum(c => c.GroupsContactsTitles.Count) == 1, "Contact > GroupsContactsTitles");
+            SystemCategorization category = databaseContext.SystemCategorizations.Include(c => c.InformationTypes.Select(t => t.InformationType))
+                .Include(c => c.ImpactAdjustments.Select(t => t.ImpactAdjustment)).Include(c => c.ImpactAdjustments.Select(t => t.InformationType)).Include(c => c.GoverningPolicies)
+                .Include(c => c.Group).AsNoTracking().Single();
+            check(category.InformationTypes.Count == 1 && category.InformationTypes.First().Description == "Source code" &&
+                category.InformationTypes.First().InformationType.InfoTypeName == "System Development", "SystemCategorization > InformationTypes");
+            check(category.ImpactAdjustments.Count == 1 && category.ImpactAdjustments.First().ImpactAdjustment.AdjustedConfidentiality == "Moderate" &&
+                category.ImpactAdjustments.First().InformationType.InfoTypeIdentifier == "C.3.5.1", "SystemCategorization > ImpactAdjustments");
+            check(category.GoverningPolicies.Count == 1, "SystemCategorization > GoverningPolicies");
+            check(category.Group != null && category.Group.Group_ID == id, "SystemCategorization > Group");
+            StepOneQuestionnaire questionnaire = databaseContext.StepOneQuestionnaires.Include(q => q.BaselineLocation).Include(q => q.DeploymentLocations).Include(q => q.Connectivities)
+                .Include(q => q.AuthorizationConditions).Include(q => q.AuthorizationToConnectOrInterim_ATC_PendingItems).AsNoTracking().Single();
+            check(questionnaire.SystemType == "Enclave", "StepOneQuestionnaire > SystemType");
+            check(questionnaire.BaselineLocation != null && questionnaire.BaselineLocation.ZipCode == "00501" && questionnaire.BaselineLocation.FloorNumber == "2B", "StepOneQuestionnaire > BaselineLocation");
+            check(questionnaire.DeploymentLocations.Count == 1, "StepOneQuestionnaire > DeploymentLocations");
+            check(questionnaire.Connectivities.Count == 1, "StepOneQuestionnaire > Connectivities");
+            check(questionnaire.AuthorizationConditions.Count == 1 && questionnaire.AuthorizationToConnectOrInterim_ATC_PendingItems.Count == 1, "StepOneQuestionnaire > conditions and pending items");
+            check(databaseContext.SecurityAssessmentProcedures.AsNoTracking().Single().Scope == "Scope text", "SecurityAssessmentProcedures");
+
+            // Writing through the mappings.
+            GroupContactTitle link = databaseContext.GroupsContactsTitles.Single();
+            databaseContext.GroupsContactsTitles.Add(new GroupContactTitle { Group_ID = link.Group_ID, Contact_ID = link.Contact_ID, Title_ID = databaseContext.Titles.First(t => t.TitleName == "Validator").Title_ID });
+            databaseContext.SystemCategorizationInformationTypes.Single().Description = "Changed";
+            databaseContext.SystemCategorizationInformationTypesImpactAdjustments.Remove(databaseContext.SystemCategorizationInformationTypesImpactAdjustments.Single());
+            databaseContext.SaveChanges();
+        }
+        package = RmfPackageEditor.Load(id);
+        check(package.Team[5].Contact != null && package.Team[5].Contact.ContactLastName == "Example", "adding to GroupsContactsTitles");
+        check(package.InformationTypes.Single().Description == "Changed", "changing SystemCategorizationInformationTypes");
+        check(string.IsNullOrEmpty(package.InformationTypes.Single().Adjusted.Confidentiality), "removing from SystemCategorizationInformationTypesImpactAdjustments");
+        return string.Join("; ", wrong);
+    }
+
 }
 '@
     # Add-Type only takes .dll references: compile against a copy; at run time the loaded Vulnerator.exe is used.
@@ -74,7 +142,7 @@ public static class EntityFrameworkProbe
     Copy-Item (Join-Path $binPath 'Vulnerator.exe') $reference
     $mvvm = @(Get-ChildItem $binPath -Filter 'GalaSoft.MvvmLight*.dll' | ForEach-Object { $_.FullName })
     foreach ($dll in $mvvm) { [void][System.Reflection.Assembly]::LoadFrom($dll) }
-    $references = @($reference, (Join-Path $binPath 'EntityFramework.dll'), 'System.Data.dll', 'System.Core.dll', 'System.ComponentModel.DataAnnotations.dll', 'System.ObjectModel.dll')
+    $references = @($reference, (Join-Path $binPath 'EntityFramework.dll'), 'System.dll', 'System.Data.dll', 'System.Core.dll', 'System.ComponentModel.DataAnnotations.dll', 'System.ObjectModel.dll')
     Add-Type -TypeDefinition $probe -ReferencedAssemblies $references
     [EntityFrameworkProbe]::RedirectToLoadedAssemblies()
 
@@ -98,6 +166,9 @@ public static class EntityFrameworkProbe
     $counts = [EntityFrameworkProbe]::Run().Split('|') | ForEach-Object { [int]$_ }
     Write-Host ('EF counts: vulnerabilities ' + $counts[0] + ', CCI mappings ' + $counts[1] + ', groups ' + $counts[2] + ', hardware ' + $counts[3] + ', vulnerabilities with CCIs ' + $counts[4])
     if ($counts[0] -lt 3 -or $counts[1] -lt 3000 -or $counts[2] -lt 1 -or $counts[3] -lt 1 -or $counts[4] -lt 1) { Fail ('unexpected EF counts ' + ($counts -join '|')) }
+    $wrong = [EntityFrameworkProbe]::Rmf()
+    if ($wrong) { Fail ('RMF package read through the model: wrong ' + $wrong) }
+    Write-Host 'RMF package: contacts and titles, information types, impact adjustments and the questionnaire read and written through the model.'
     # The Configuration Management > Ports, Protocols, Services tab, built as the screen builds it.
     $tab = New-Object Vulnerator.ViewModel.ConfigurationManagement.Tabs.PortsProtocolsServices
     $list = @($tab.PortsProtocolsServicesList)

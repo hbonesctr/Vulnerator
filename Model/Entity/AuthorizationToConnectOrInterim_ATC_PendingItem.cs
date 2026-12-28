@@ -23,8 +23,7 @@ namespace Vulnerator.Model.Entity
         [Column("AuthorizationToConnectOrInterim_ATC_PendingItem")]
         public string PendingItem { get; set; }
 
-        [Required]
-        public DateTime AuthorizationToConnectOrInterim_ATC_PendingItemDueDate { get; set; }
+        public DateTime? AuthorizationToConnectOrInterim_ATC_PendingItemDueDate { get; set; }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<StepOneQuestionnaire> StepOneQuestionnaires { get; set; }

@@ -1,14 +1,17 @@
 INSERT INTO
     IntegrityLevels
-VALUES
-    (NULL, 'High');
+SELECT
+    NULL, 'High'
+WHERE NOT EXISTS (SELECT 1 FROM IntegrityLevels WHERE IntegrityLevel = 'High');
 
 INSERT INTO
     IntegrityLevels
-VALUES
-    (NULL, 'Moderate');
+SELECT
+    NULL, 'Moderate'
+WHERE NOT EXISTS (SELECT 1 FROM IntegrityLevels WHERE IntegrityLevel = 'Moderate');
 
 INSERT INTO
     IntegrityLevels
-VALUES
-    (NULL, 'Low');
+SELECT
+    NULL, 'Low'
+WHERE NOT EXISTS (SELECT 1 FROM IntegrityLevels WHERE IntegrityLevel = 'Low');
