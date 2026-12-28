@@ -14,6 +14,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Vulnerator.Model.DataAccess;
 using Vulnerator.View.UI.ConfigurationManagement;
+using Vulnerator.View.ViewHelper;
 
 public static class MergeHardwareDriver
 {
@@ -54,7 +55,7 @@ public static class MergeHardwareDriver
         Thread uiThread = Thread.CurrentThread;
         Thread watchdog = new Thread(() =>
         {
-            if (driver.Join(TimeSpan.FromSeconds(150))) return;
+            if (driver.Join(TimeSpan.FromSeconds(300))) return;
             // Stuck: say where, then end the process instead of running into the build's time limit.
             Shot("stuck");
             Console.WriteLine("::error::The screens stopped answering at: " + step);
@@ -153,6 +154,162 @@ public static class MergeHardwareDriver
         // The first row's mitigation covers two vulnerabilities: both rows go.
         DeleteTicked("GroupMitigationOrConditionVulnerability", "GroupMitigationOrConditionVulnerability_ID", "GroupsMitigationsOrConditionsVulnerabilities", "Delete Selected Mitigation", new[] { 0 }, 2, 2);
         Check(Count("SELECT COUNT(*) FROM MitigationsOrConditions WHERE MitigationOrCondition_ID = 9001") == 0 && Count("SELECT COUNT(*) FROM MitigationsOrConditions WHERE MitigationOrCondition_ID = 9002") == 1, "only the ticked row's mitigation is deleted");
+
+        FilterAndBulkProcess();
+    }
+
+    /// <summary>5. The Filter and Bulk Process panels: only the ticked rows change, after asking, and hidden ticks are counted.</summary>
+    private static void FilterAndBulkProcess()
+    {
+        Sql("UPDATE Hardware SET Role = CASE WHEN Hardware_ID = (SELECT MAX(Hardware_ID) FROM Hardware) THEN 'Printer' END");
+        Sql("INSERT INTO Groups (GroupName, GroupTier) SELECT 'Bulk group ' || value, 1 FROM (SELECT 1 AS value UNION SELECT 2)");
+        Sql("INSERT INTO Software (DiscoveredSoftwareName, DisplayedSoftwareName) SELECT 'Bulk program ' || value, 'Bulk program ' || value FROM (SELECT 1 AS value UNION SELECT 2 UNION SELECT 3)");
+        Sql("INSERT INTO PortsProtocolsServices (Port, Protocol, DiscoveredServiceName) VALUES (53, 'udp', 'dns'), (80, 'tcp', 'www'), (443, 'tcp', 'www'), (8443, 'tcp', 'www')");
+        Sql("INSERT INTO HardwarePortsProtocolsServices (Hardware_ID, PortProtocolService_ID) SELECT (SELECT MIN(Hardware_ID) FROM Hardware), PortProtocolService_ID FROM PortsProtocolsServices");
+        Sql("INSERT INTO MitigationsOrConditions (MitigationOrCondition_ID, IsApproved, ResidualRisk, CreatedOn) VALUES (9004, 'False', 'High', " + DateTime.Today.Ticks + ")");
+        Sql("INSERT INTO GroupsMitigationsOrConditionsVulnerabilities (Group_ID, MitigationOrCondition_ID, Vulnerability_ID) SELECT (SELECT MIN(Group_ID) FROM Groups), 9004, MIN(Vulnerability_ID) FROM Vulnerabilities");
+        Reload();
+
+        // Hardware: filter, tick what is shown, change it, and keep the filter when the list reloads.
+        Show(() => new Vulnerator.View.UI.ConfigurationManagement.Tabs.Hardware(), null);
+        OpenPanels("Hardware");
+        Pick(FilterPanel(), "Role", "(blank)");
+        CheckText("filterStatus", "Showing 2 of 3", "the Role filter shows the two devices without a role");
+        Check(Get(() => FilterPanel().Header) == "Filter (on)", "the Filter header says that it is on");
+        Click(Get(() => (FrameworkElement)Buttons(BulkPanel(), "Tick All Shown").First()));
+        CheckText("bulkStatus", "2 ticked", "Tick All Shown ticks the two shown");
+        Check(!Get(() => Buttons(BulkPanel(), "Apply to Ticked").First().IsEnabled), "Apply stays off until a change is filled in");
+        Pick(FilterPanel(), "Role", "Printer");
+        CheckText("bulkStatus", "2 ticked (2 hidden by the filter)", "ticked rows the filter hides are counted");
+        Click(Get(() => (FrameworkElement)Buttons(FilterPanel(), "Clear Filter").First()));
+        CheckText("filterStatus", "Showing 3 of 3", "Clear Filter shows every device");
+        Click(Get(() => (FrameworkElement)Box<TextBox>(BulkPanel(), "Role")));
+        Type("SERVER");
+        Pick(BulkPanel(), "Add to Group", "Bulk group 1");
+        Shot("bulk-hardware");
+        Click(Get(() => (FrameworkElement)Buttons(BulkPanel(), "Apply to Ticked").First()));
+        string question = Answer(7);
+        Check(question != null && question.Contains("Change 2 device(s)") && question.Contains("Add to Group: Bulk group 1"), "Bulk Process asks first and says what changes (" + question + ")");
+        Check(Count("SELECT COUNT(*) FROM Hardware WHERE Role = 'server' COLLATE NOCASE") == 0, "No changes nothing");
+        ApplyBulk("SELECT COUNT(*) FROM Hardware WHERE Role = 'server' COLLATE NOCASE", 2);
+        Check(Count("SELECT COUNT(*) FROM Hardware WHERE Role = 'Printer'") == 1, "the device that was not ticked keeps its role");
+        Check(Count("SELECT COUNT(*) FROM HardwareGroups HG JOIN Groups G ON G.Group_ID = HG.Group_ID WHERE G.GroupName = 'Bulk group 1'") == 2, "both ticked devices are in the group");
+        CheckText("bulkStatus", "0 ticked", "nothing is ticked after the change");
+        Check(Get(() => Box<TextBox>(BulkPanel(), "Role").Text) == "", "the Bulk Process fields are empty again");
+        Pick(FilterPanel(), "Group", "Bulk group 1");
+        Reload();
+        CheckText("filterStatus", "Showing 2 of 3", "the filter stays on when the list reloads");
+        Shot("bulk-hardware-done");
+
+        Show(() => new Vulnerator.View.UI.ConfigurationManagement.Tabs.Software(), null);
+        OpenPanels("Software");
+        Click(Get(() => (FrameworkElement)Box<TextBox>(FilterPanel(), "Name, Acronym, Version or Description")));
+        Type("BULK");
+        Pick(BulkPanel(), "Approved for Baseline", "Yes");
+        TickShown("3 ticked");
+        Shot("bulk-software");
+        ApplyBulk("SELECT COUNT(*) FROM Software WHERE ApprovedForBaselineGlobal = 'True' AND DisplayedSoftwareName LIKE 'Bulk%'", 3);
+        Check(Count("SELECT COUNT(*) FROM Software WHERE ApprovedForBaselineGlobal = 'True'") == 3, "other software is not changed");
+
+        Show(() => new Vulnerator.View.UI.ConfigurationManagement.Tabs.Groups(), null);
+        OpenPanels("Groups");
+        Click(Get(() => (FrameworkElement)Box<TextBox>(FilterPanel(), "Name, Acronym or eMASS ID")));
+        Type("BULK");
+        Click(Get(() => (FrameworkElement)Box<TextBox>(BulkPanel(), "Group Tier (Digits Only)")));
+        Type("3");
+        TickShown("2 ticked");
+        Shot("bulk-groups");
+        ApplyBulk("SELECT COUNT(*) FROM Groups WHERE GroupTier = 3", 2);
+
+        Show(() => new Vulnerator.View.UI.ConfigurationManagement.Tabs.PortsProtocolsServces(), null);
+        OpenPanels("Ports");
+        Get<object>(() => { Box<TextBox>(FilterPanel(), "Port or Range").Text = "400-9000"; return null; });
+        Click(Get(() => (FrameworkElement)Box<TextBox>(BulkPanel(), "Service Acronym")));
+        Type("WEB");
+        TickShown("2 ticked");
+        Shot("bulk-ports");
+        ApplyBulk("SELECT COUNT(*) FROM PortsProtocolsServices WHERE ServiceAcronym = 'web' COLLATE NOCASE AND Port > 400", 2);
+        Show(() => new Vulnerator.View.UI.ConfigurationManagement.Tabs.PortsProtocolsServces(), null);
+        DeleteTicked("PortProtocolService", "PortProtocolService_ID", "PortsProtocolsServices", "Delete PPS", new[] { 0, 1 }, 2, 2);
+
+        Show(() => new Vulnerator.View.UI.VulnerabilityManagementView(), "Group Mitigations");
+        OpenPanels("Group Mitigations");
+        Pick(FilterPanel(), "Residual Risk", "High");
+        Pick(BulkPanel(), "Mitigated Status", "Completed");
+        TickShown("1 ticked");
+        Shot("bulk-mitigations");
+        ApplyBulk("SELECT COUNT(*) FROM MitigationsOrConditions WHERE MitigationOrCondition_ID = 9004 AND MitigatedStatus = 'Completed' AND ResidualRisk = 'High'", 1);
+        Check(Count("SELECT COUNT(*) FROM MitigationsOrConditions WHERE MitigatedStatus = 'Completed'") == 1, "other mitigations are not changed");
+
+        Show(() => new Vulnerator.View.UI.ConfigurationManagement.Tabs.Hardware(), null);
+        DeleteTicked("Hardware", "Hardware_ID", "Hardware", "Delete Selected Hardware", new[] { 0, 1 }, 2, 2);
+    }
+
+    private static void Reload()
+    {
+        Get<object>(() =>
+        {
+            GalaSoft.MvvmLight.Messaging.Messenger.Default.Send(new GalaSoft.MvvmLight.Messaging.NotificationMessage<string>("ModelUpdate", "AllModels"), Vulnerator.ViewModel.MessengerToken.ModelUpdated);
+            return null;
+        });
+        Thread.Sleep(500);
+    }
+
+    private static ListFilterPanel FilterPanel()
+    { return Get(() => Find<ListFilterPanel>(host).First(p => p.IsVisible)); }
+
+    private static BulkProcessPanel BulkPanel()
+    { return Get(() => Find<BulkProcessPanel>(host).First(p => p.IsVisible)); }
+
+    /// <summary>Opens both panels by their headers.</summary>
+    private static void OpenPanels(string page)
+    {
+        step = "opening the panels of " + page;
+        foreach (string name in new[] { "bulkExpander", "filterExpander" })
+        {
+            string expander = name;
+            Click(Get(() => (FrameworkElement)Find<System.Windows.Controls.Primitives.ToggleButton>(Find<Expander>(host).First(e => e.Name == expander && e.IsVisible)).First()));
+        }
+        Check(Get(() => Find<ListFilterPanel>(host).Any(p => p.IsVisible) && Find<BulkProcessPanel>(host).Any(p => p.IsVisible)), page + ": the Filter and Bulk Process panels open");
+    }
+
+    private static T Box<T>(DependencyObject panel, string label) where T : FrameworkElement
+    { return Find<T>(panel).First(b => System.Windows.Automation.AutomationProperties.GetName(b) == label); }
+
+    private static void Pick(DependencyObject panel, string label, string choice)
+    {
+        step = "picking " + choice + " for " + label;
+        Get<object>(() =>
+        {
+            ComboBox box = Box<ComboBox>(panel, label);
+            box.SelectedItem = box.Items.Cast<object>().First(i => i.ToString() == choice);
+            return null;
+        });
+        Thread.Sleep(300);
+    }
+
+    private static void TickShown(string expected)
+    {
+        Click(Get(() => (FrameworkElement)Buttons(BulkPanel(), "Tick All Shown").First()));
+        CheckText("bulkStatus", expected, "Tick All Shown ticks the filtered rows");
+    }
+
+    private static void CheckText(string name, string expected, string message)
+    {
+        string text = Get(() => Find<TextBlock>(host).First(t => t.Name == name && t.IsVisible).Text);
+        Check(text == expected, message + " (" + text + ")");
+    }
+
+    /// <summary>Apply to Ticked, answer Yes, and wait for the count.</summary>
+    private static void ApplyBulk(string countSql, long expected)
+    {
+        Click(Get(() => (FrameworkElement)Buttons(BulkPanel(), "Apply to Ticked").First()));
+        string question = Answer(6);
+        Check(question != null && question.Contains("Change " + expected + " "), "Bulk Process names the number of rows (" + question + ")");
+        for (int i = 0; i < 60 && Count(countSql) != expected; i++) Thread.Sleep(100);
+        Thread.Sleep(1500);
+        CloseMessage("Bulk Process");
+        Check(Count(countSql) == expected, "Bulk Process changes the ticked rows (" + Count(countSql) + " of " + expected + ")");
     }
 
     private static void Show(Func<object> create, string tab)
@@ -345,6 +502,7 @@ public static class MergeHardwareDriver
 
     private static T Get<T>(Func<T> read)
     {
+        if (ui.CheckAccess()) return read();
         // An error in the test's own look-up belongs to the test, not to the program's error handler.
         Exception error = null;
         T value = default(T);

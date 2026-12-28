@@ -122,8 +122,17 @@ to sort. Your choice is remembered.
   one on its own line; each becomes its own software entry, and the host's operating system shows them on one line
   ("A / B"). Entries combined by an earlier version: choose **Split Combined Entries** on the Software tab.
 
-* **Deleting several at once:** in the Groups, Software, Findings and Group Mitigations lists, tick the rows and choose
-  **Delete Selected ...**. With nothing ticked, the highlighted row is deleted. Vulnerator lists what will be deleted
+* **Filter:** the **Filter** panel at the right of the Hardware, Software, Groups, Ports / Protocols / Services and
+  Group Mitigations lists narrows what the list shows, for example hardware by group, operating system, role or what has
+  scanned it, or ports by number or range (**8000-8999**). A row must match every field that is filled in; **(blank)**
+  finds rows where nothing is entered. The header reads **Filter (on)** while a filter is set, and it stays on after
+  edits and imports until you choose **Clear Filter**.
+* **Bulk Process:** make the same change to many rows at once. Tick the rows (**Tick All Shown** ticks everything the
+  filter shows), fill in what should change in the **Bulk Process** panel and choose **Apply to Ticked**. Fields left
+  empty or at **(no change)** stay as they are on each row. Rows you ticked before a filter hid them are changed too; the
+  panel says how many are hidden. Vulnerator lists the changes and the rows and asks first.
+* **Deleting several at once:** in the Hardware, Software, Groups, Ports / Protocols / Services, Findings and Group
+  Mitigations lists, tick the rows and choose **Delete Selected ...** (**Delete PPS** for ports). With nothing ticked, the highlighted row is deleted. Vulnerator lists what will be deleted
   and asks first.
 
 ## Reporting

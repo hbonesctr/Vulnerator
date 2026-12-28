@@ -441,7 +441,7 @@ namespace Vulnerator.Model.DataAccess
             });
         }
 
-        private static long Run(Func<SQLiteCommand, long> action)
+        internal static long Run(Func<SQLiteCommand, long> action)
         {
             bool wasOpen = DatabaseBuilder.sqliteConnection.State == ConnectionState.Open;
             if (!wasOpen)
