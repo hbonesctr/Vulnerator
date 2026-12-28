@@ -190,7 +190,7 @@ namespace Vulnerator.Model.BusinessLogic
         {
             command.Parameters.Clear();
             command.CommandText = new DdlReader().ReadDdl(
-                StoredProcedureBase + "Update.NistControlsCcisFromCciImplementationGuidance.dml", Assembly.GetExecutingAssembly());
+                "Vulnerator.Resources.DdlFiles.StoredProcedures.Update.NistControlsCcisFromCciImplementationGuidance.dml", Assembly.GetExecutingAssembly());
             return command.ExecuteNonQuery();
         }
 
