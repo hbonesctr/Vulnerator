@@ -449,13 +449,14 @@ namespace Vulnerator.Model.DataAccess
                         {
                             if (sqliteDataReader["name"].ToString().Contains("autoindex"))
                             { continue; }
-                            indices.Add(sqliteDataReader["name"].ToString());
+                            // Quoted: the name comes from the database and goes into the DROP INDEX statement.
+                            indices.Add("\"" + sqliteDataReader["name"].ToString().Replace("\"", "\"\"") + "\"");
                         }
                     }
 
                     foreach (string index in indices)
                     {
-                        sqliteCommand.CommandText = "DROP INDEX IF EXISTS \"" + index.Replace("\"", "\"\"") + "\";";
+                        sqliteCommand.CommandText = $"DROP INDEX IF EXISTS {index};";
                         sqliteCommand.ExecuteNonQuery();
                     }
                 }
