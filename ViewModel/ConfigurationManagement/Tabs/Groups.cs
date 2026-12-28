@@ -187,7 +187,7 @@ namespace Vulnerator.ViewModel.ConfigurationManagement.Tabs
                     return;
                 }
 
-                EditableGroup = EditableGroup;
+                EditableGroup = SelectedGroup;
             }
             catch (Exception exception)
             {

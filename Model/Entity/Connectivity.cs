@@ -28,14 +28,17 @@ namespace Vulnerator.Model.Entity
 
         [Required]
         [StringLength(25)]
+        [Column("CommandCommunicationsSecurityDesignatorNumber")]
         public string CommandCommunicationsSecurityDesginatorNumber { get; set; }
 
         [Required]
         [StringLength(50)]
+        [Column("CommandCommunicationsSecurityDesignatorLocation")]
         public string CommandCommunicationsSecurityDesginatorLocation { get; set; }
 
         [Required]
         [StringLength(2000)]
+        [Column("CommandCommunicationsSecurityDesignatorSupport")]
         public string CommandCommunicationsSecurityDesginatorSupport { get; set; }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

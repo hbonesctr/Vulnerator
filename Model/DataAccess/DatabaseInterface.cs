@@ -1757,6 +1757,9 @@ namespace Vulnerator.Model.DataAccess
                 DeleteHardwareGroupsMappingByGroup(sqliteCommand);
                 DeleteGroups_IATA_StandardsMappingByGroup(sqliteCommand);
                 DeleteGroupsContactsMappingByGroup(sqliteCommand);
+                // What was entered for the group on the RMF page
+                sqliteCommand.CommandText = RmfPackageEditor.DeleteGroupSql;
+                sqliteCommand.ExecuteNonQuery();
                 // The group's report filters
                 sqliteCommand.CommandText = "DELETE FROM ReportGroupUserSettings WHERE Group_ID = @Group_ID;";
                 sqliteCommand.ExecuteNonQuery();

@@ -40,6 +40,7 @@ namespace Vulnerator.View.ViewHelper
             public string Label;
             public TextBox Text;
             public bool WholeNumber;
+            public DatePicker Date;
             public ComboBox Choice;
             public Func<IEnumerable<Option>> Options;
         }
@@ -57,6 +58,7 @@ namespace Vulnerator.View.ViewHelper
         private ListFilterPanel filter;
         private string kind;
         private string note;
+        private string warning;
         private Func<object, string> name;
         private Action<List<object>, BulkValues> change;
         private bool updateQueued;
@@ -84,6 +86,15 @@ namespace Vulnerator.View.ViewHelper
         public void AddNumber(string key, string label)
         { AddText(new Field { Key = key, Label = label, Text = PanelFields.Text(label), WholeNumber = true }, 9); }
 
+        /// <summary>A date to set on every ticked row (empty: no change).</summary>
+        public void AddDate(string key, string label)
+        {
+            Field field = new Field { Key = key, Label = label, Date = PanelFields.Date(label) };
+            field.Date.SelectedDateChanged += (sender, e) => QueueUpdate();
+            fields.Add(field);
+            fieldPanel.Children.Add(field.Date);
+        }
+
         /// <summary>A drop-down; "(no change)" is added in front of the options.</summary>
         public void AddChoice(string key, string label, Func<IEnumerable<Option>> options)
         {
@@ -103,7 +114,9 @@ namespace Vulnerator.View.ViewHelper
         /// <param name="name">A row's name, for the question.</param>
         /// <param name="change">Makes the change, given the ticked rows and the filled-in fields.</param>
         /// <param name="note">A further sentence for the question, or null.</param>
-        public void Attach(DataGrid list, ListFilterPanel filterPanel, string kind, Func<object, string> name, Action<List<object>, BulkValues> change, string note = null)
+        /// <param name="warning">The question's last sentence, for a page that stores changes later.</param>
+        public void Attach(DataGrid list, ListFilterPanel filterPanel, string kind, Func<object, string> name, Action<List<object>, BulkValues> change, string note = null,
+            string warning = "This cannot be undone.")
         {
             grid = list;
             filter = filterPanel;
@@ -111,6 +124,7 @@ namespace Vulnerator.View.ViewHelper
             this.name = name;
             this.change = change;
             this.note = note;
+            this.warning = warning;
             filter.Applied += QueueUpdate;
             SetBinding(ListItemsProperty, new Binding("ItemsSource") { Source = list, Mode = BindingMode.OneWay });
             QueueUpdate();
@@ -140,6 +154,7 @@ namespace Vulnerator.View.ViewHelper
                 foreach (Field field in fields)
                 {
                     if (field.Text != null) field.Text.Text = string.Empty;
+                    else if (field.Date != null) field.Date.SelectedDate = null;
                     else field.Choice.SelectedIndex = 0;
                 }
             }));
@@ -191,6 +206,10 @@ namespace Vulnerator.View.ViewHelper
                     string text = (field.Text.Text ?? string.Empty).Trim();
                     if (text.Length > 0) values.Add(field.Key, text, $"{field.Label}: {text}");
                 }
+                else if (field.Date != null)
+                {
+                    if (field.Date.SelectedDate.HasValue) values.Add(field.Key, field.Date.SelectedDate.Value, $"{field.Label}: {field.Date.SelectedDate.Value:d}");
+                }
                 else if (field.Choice.SelectedItem is Option option && option.Value != null)
                 { values.Add(field.Key, option.Value, $"{field.Label}: {option.Text}"); }
             }
@@ -214,7 +233,7 @@ namespace Vulnerator.View.ViewHelper
             if (ticked.Count > NamesShown) names += $"\n  ... and {ticked.Count - NamesShown} more";
             string question = $"Change {ticked.Count} {kind}{HiddenText(ticked)}?\n\n" +
                               string.Join("\n", values.Summary) + "\n\n" + names + "\n\n" +
-                              (note == null ? string.Empty : note + " ") + "This cannot be undone.";
+                              (note == null ? string.Empty : note + " ") + warning;
             if (MessageBox.Show(question, "Bulk Process", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             applied = true;
             change(ticked.Cast<object>().ToList(), values);

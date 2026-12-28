@@ -29,7 +29,7 @@ namespace Vulnerator.Model.Entity
         public long SecurityAssessmentProcedure_ID { get; set; }
 
         [Required]
-        [StringLength(50)]
+        [StringLength(4000)]
         public string Scope { get; set; }
 
         [Required]

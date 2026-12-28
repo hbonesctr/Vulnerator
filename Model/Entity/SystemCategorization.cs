@@ -15,6 +15,8 @@ namespace Vulnerator.Model.Entity
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public SystemCategorization()
         {
+            InformationTypes = new HashSet<SystemCategorizationInformationType>();
+            ImpactAdjustments = new HashSet<SystemCategorizationInformationTypeImpactAdjustment>();
             GoverningPolicies = new HashSet<GoverningPolicy>();
             InterconnectedSystems = new HashSet<InterconnectedSystem>();
             JointAuthorizationOrganizations = new HashSet<JointAuthorizationOrganization>();
@@ -88,6 +90,10 @@ namespace Vulnerator.Model.Entity
         public string CategorizationIsApproved { get; set; }
 
         public virtual Group Group { get; set; }
+
+        public virtual ICollection<SystemCategorizationInformationType> InformationTypes { get; set; }
+
+        public virtual ICollection<SystemCategorizationInformationTypeImpactAdjustment> ImpactAdjustments { get; set; }
         
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<GoverningPolicy> GoverningPolicies { get; set; }

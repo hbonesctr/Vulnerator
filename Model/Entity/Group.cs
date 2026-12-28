@@ -15,7 +15,7 @@ namespace Vulnerator.Model.Entity
         {
             CCIs = new ObservableCollection<CCI>();
             GroupsMitigationsOrConditionsVulnerabilities = new ObservableCollection<GroupMitigationOrConditionVulnerability>();
-            Contacts = new ObservableCollection<Contact>();
+            GroupsContactsTitles = new ObservableCollection<GroupContactTitle>();
             Hardwares = new ObservableCollection<Hardware>();
             Waivers = new ObservableCollection<Waiver>();
             ReportRmfOverrideUserSettings = new ObservableCollection<ReportRmfOverrideUserSettings>();
@@ -109,7 +109,7 @@ namespace Vulnerator.Model.Entity
         public virtual ICollection<CCI> CCIs { get; set; }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Contact> Contacts { get; set; }
+        public virtual ICollection<GroupContactTitle> GroupsContactsTitles { get; set; }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Hardware> Hardwares { get; set; }

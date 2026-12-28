@@ -25,7 +25,7 @@ public static partial class MergeHardwareDriver
     private static int shot;
     private static volatile string step = "start";
 
-    public static string[] Run(string screenshots, Action useTestSettings, bool reporting)
+    public static string[] Run(string screenshots, Action useTestSettings, string screen)
     {
         outDir = screenshots;
         Application.ResourceAssembly = typeof(Vulnerator.App).Assembly;
@@ -46,7 +46,7 @@ public static partial class MergeHardwareDriver
         host.Show();
         Thread driver = new Thread(() =>
         {
-            try { if (reporting) DriveReporting(); else Drive(); }
+            try { if (screen == "Rmf") RmfPage(); else if (screen == "Reporting") DriveReporting(); else Drive(); }
             catch (Exception exception) { Check(false, "the steps ran: " + exception); Shot("error"); }
             ui.BeginInvokeShutdown(DispatcherPriority.Send);
         });
@@ -351,6 +351,9 @@ public static partial class MergeHardwareDriver
         Get<object>(() =>
         {
             ComboBox box = Box<ComboBox>(panel, label);
+            // Opening it brings its values up to date.
+            box.IsDropDownOpen = true;
+            box.IsDropDownOpen = false;
             box.SelectedItem = box.Items.Cast<object>().First(i => i.ToString() == choice);
             return null;
         });

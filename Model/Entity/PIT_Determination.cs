@@ -18,6 +18,7 @@ namespace Vulnerator.Model.Entity
 
         [Required]
         [StringLength(5)]
+        [Column("ReceivesInfo")]
         public string RecievesInfo { get; set; }
 
         [Required]

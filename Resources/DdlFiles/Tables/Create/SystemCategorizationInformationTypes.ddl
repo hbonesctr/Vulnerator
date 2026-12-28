@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS SystemCategorizationInformationTypes (
-    SystemCategorizationInformationTypeImpactAdjustment_ID INTEGER NOT NULL,
+    SystemCategorizationInformationTypeImpactAdjustment_ID INTEGER PRIMARY KEY,
     SystemCategorization_ID INTEGER NOT NULL,
     InformationType_ID INTEGER NOT NULL,
     Description NVARCHAR (500) NOT NULL,

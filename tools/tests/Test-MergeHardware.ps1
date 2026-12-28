@@ -4,10 +4,11 @@
 # Process panels of every list that has them. Any unexpected error or message box fails the test.
 #
 # With -Screen Reporting: the Reporting page's Configuration Management tab, Update Report and Discard Changes instead (ReportingDriver.cs).
+# With -Screen Rmf: fills in, saves and reopens the RMF page instead (RmfPageDriver.cs).
 #
 # Windows PowerShell 5.1, 64-bit, in a desktop session. Pure ASCII; no PowerShell 7 syntax.
-# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-MergeHardware.ps1 -BinDir bin\Release [-OutDir <screenshots>] [-Screen Lists|Reporting]
-param([Parameter(Mandatory = $true)][string]$BinDir, [string]$OutDir = '', [ValidateSet('Lists', 'Reporting')][string]$Screen = 'Lists')
+# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-MergeHardware.ps1 -BinDir bin\Release [-OutDir <screenshots>] [-Screen Lists|Reporting|Rmf]
+param([Parameter(Mandatory = $true)][string]$BinDir, [string]$OutDir = '', [ValidateSet('Lists', 'Reporting', 'Rmf')][string]$Screen = 'Lists')
 $ErrorActionPreference = 'Stop'
 
 $binPath = (Resolve-Path $BinDir).Path
@@ -89,8 +90,8 @@ public static class ProgramFolder
     Copy-Item (Join-Path $binPath 'Vulnerator.exe') $reference
     $wpf = 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml', 'System.Drawing' | ForEach-Object { $n = $_; ([AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.GetName().Name -eq $n } | Select-Object -First 1).Location }
     $references = @($reference, 'System.dll', 'System.Core.dll', 'System.Data.dll', 'System.Runtime.dll', 'System.ObjectModel.dll', (Join-Path $binPath 'EntityFramework.dll'), (Join-Path $binPath 'System.Data.SQLite.dll')) + $wpf + @(Get-ChildItem $binPath -Filter 'GalaSoft.MvvmLight*.dll' | ForEach-Object { $_.FullName })
-    Add-Type -Path (Join-Path $PSScriptRoot 'MergeHardwareDriver.cs'), (Join-Path $PSScriptRoot 'ReportingDriver.cs') -ReferencedAssemblies $references
-    $failures = @([MergeHardwareDriver]::Run($OutDir, [Action]$useTestSettings, ($Screen -eq 'Reporting')))
+    Add-Type -Path (Join-Path $PSScriptRoot 'MergeHardwareDriver.cs'), (Join-Path $PSScriptRoot 'RmfPageDriver.cs'), (Join-Path $PSScriptRoot 'ReportingDriver.cs') -ReferencedAssemblies $references
+    $failures = @([MergeHardwareDriver]::Run($OutDir, [Action]$useTestSettings, $Screen))
     if (Test-Path (Join-Path $workDir 'log.txt')) {
         $errors = @(Get-Content (Join-Path $workDir 'log.txt') | Where-Object { $_ -match '\bERROR\b' })
         if ($errors.Count) { Write-Host 'Errors in the Vulnerator log:'; Get-Content (Join-Path $workDir 'log.txt') -Tail 25 | ForEach-Object { Write-Host $_ } }
@@ -98,6 +99,7 @@ public static class ProgramFolder
     foreach ($failure in $failures) { Fail $failure }
     if ($failures.Count) { exit 1 }
     if ($Screen -eq 'Reporting') { Write-Host 'The Reporting page works with the mouse.' }
+    elseif ($Screen -eq 'Rmf') { Write-Host 'The RMF page works with the mouse and keyboard.' }
     else { Write-Host 'Merge Hardware and the lists with check boxes work with the mouse and keyboard.' }
     exit 0
 }
