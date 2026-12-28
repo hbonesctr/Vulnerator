@@ -58,7 +58,9 @@ public static class ProgramFolder
     $reference = Join-Path $workDir 'Vulnerator.dll'
     Copy-Item (Join-Path $binPath 'Vulnerator.exe') $reference
     $wpf = 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml', 'System.Drawing' | ForEach-Object { $n = $_; ([AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.GetName().Name -eq $n } | Select-Object -First 1).Location }
-    $references = @($reference, 'System.dll', 'System.Core.dll', 'System.ObjectModel.dll', 'System.Configuration.dll', (Join-Path $binPath 'MahApps.Metro.dll'), (Join-Path $binPath 'ControlzEx.dll')) + $wpf + @(Get-ChildItem $binPath -Filter 'GalaSoft.MvvmLight*.dll' | ForEach-Object { $_.FullName })
+    # ControlzEx is built against the System.Runtime facade.
+    $facade = [System.Reflection.Assembly]::Load('System.Runtime, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a').Location
+    $references = @($reference, $facade, 'System.dll', 'System.Core.dll', 'System.ObjectModel.dll', 'System.Configuration.dll', (Join-Path $binPath 'MahApps.Metro.dll'), (Join-Path $binPath 'ControlzEx.dll')) + $wpf + @(Get-ChildItem $binPath -Filter 'GalaSoft.MvvmLight*.dll' | ForEach-Object { $_.FullName })
     Add-Type -TypeDefinition ([System.IO.File]::ReadAllText((Join-Path $PSScriptRoot 'LoadingAndThemesDriver.cs'))) -ReferencedAssemblies $references
     $failures = @([LoadingAndThemesDriver]::Run($OutDir, $workDir))
     foreach ($failure in $failures) { Fail $failure }
