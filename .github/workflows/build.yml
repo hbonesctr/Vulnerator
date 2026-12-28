@@ -147,6 +147,11 @@ jobs:
         timeout-minutes: 8
         run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-MergeHardware.ps1 -BinDir bin\Release -OutDir sample-exports\screens'
 
+      - name: Test the RMF page (mouse and keyboard)
+        shell: cmd
+        timeout-minutes: 7
+        run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-MergeHardware.ps1 -BinDir bin\Release -Screen Rmf -OutDir sample-exports\screens-rmf'
+
       - name: Test the add-on mechanism (throw-away test add-ons and the bundled Dashboards add-on)
         shell: cmd
         timeout-minutes: 5

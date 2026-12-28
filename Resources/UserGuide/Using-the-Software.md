@@ -1,7 +1,7 @@
 ﻿# Using the Software
 
-The left menu holds the main pages: **Vulnerability Management**, **Configuration Management**, **Reporting** and
-**News**, with **Help**, **Settings**, **Theme** and **About** at the bottom.
+The left menu holds the main pages: **Vulnerability Management**, **Configuration Management**, **RMF**,
+**Reporting** and **News**, with **Help**, **Settings**, **Theme** and **About** at the bottom.
 
 ## Importing files (Vulnerability Management > Ingest)
 
@@ -134,6 +134,35 @@ to sort. Your choice is remembered.
 * **Deleting several at once:** in the Hardware, Software, Groups, Ports / Protocols / Services, Findings and Group
   Mitigations lists, tick the rows and choose **Delete Selected ...** (**Delete PPS** for ports). With nothing ticked, the highlighted row is deleted. Vulnerator lists what will be deleted
   and asks first.
+
+## RMF
+
+The RMF package of one accreditation, from the system overview to monitoring. First turn on **Is Accreditation** for the
+system's group under **Configuration Management > Groups** and add its hardware to that group; then open **RMF** and pick
+the accreditation at the top left. Changes stay on the page until you choose **Save**; **Discard Changes** goes back to
+the last save, and Vulnerator asks before you leave with unsaved changes.
+
+* **System overview** (the page behind the accreditation's name): names and registration numbers, access and scanning,
+  encryption, locations, authorization, privacy and contingency planning, external services, connections and the
+  authorization to connect (ATC / IATC).
+* **Categorize:** the RMF team, classification, overlays, governing policies, interconnected systems, the National
+  Security System determination and the information types with their impact levels.
+  * Someone missing from the team's drop-downs: fill in the contact below them and choose **Add Contact**.
+  * The determination follows the criteria of 44 U.S.C. 3552(b)(6) that you tick.
+  * Vulnerator has no list of information types: choose **Add** and type them in, for example from NIST SP 800-60. The
+    overall security category is the highest level of the ticked information types (the adjusted level counts, then the
+    enhanced one, then the provisional one). While none is ticked, pick the overall category yourself.
+* **Select:** the NIST SP 800-53 Rev 5 controls. **Add Baseline Controls** puts the controls for the system's category
+  in the control set and takes nothing out; turn on **In Control Set** for others. Click a control for its text,
+  inheritance, implementation status, date and notes.
+* **Implement:** the group's hardware with the STIGs and scans imported for it, and whether its testing is completed.
+* **Assess:** the background, scope and references of the assessment.
+* **Authorize:** a summary of the package.
+* **Monitor:** the control set with each control's monitoring frequency, implementation status and open findings.
+
+In every list, tick the rows that apply to this system; entries such as locations and policies are shared between
+accreditations. The Select and Implement lists have **Filter** and **Bulk Process** panels, as described above; their
+changes are stored when you choose **Save**.
 
 ## Reporting
 
