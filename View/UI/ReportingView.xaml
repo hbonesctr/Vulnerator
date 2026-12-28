@@ -543,7 +543,7 @@
                                                Style="{StaticResource ThirdLevelHeaderStyle}">
                                                 Selected Report Group
                                             </Label>
-                                            <CheckBox x:Name="UseGlobalGroupsValue"
+                                            <CheckBox x:Name="UseGlobalGroupValue"
                                                   Margin="{StaticResource MarginLeftTop5}"
                                                   Command="{Binding SetUseGlobalValueCommand}"
                                                   Content="Use Global Value"
@@ -562,7 +562,7 @@
                                                   VerticalAlignment="Stretch"
                                                   ItemsSource="{Binding SelectedReportGroupSettings, Mode=TwoWay}"
                                                   Style="{StaticResource GreyBorderedDataGridStyle}"
-                                                  Visibility="{Binding ElementName=UseGlobalGroupsValue, Path=IsChecked, Converter={StaticResource BooleanToCollapsedConverter}, FallbackValue=Collapsed}">
+                                                  Visibility="{Binding ElementName=UseGlobalGroupValue, Path=IsChecked, Converter={StaticResource BooleanToCollapsedConverter}, FallbackValue=Collapsed}">
                                                 <DataGrid.Columns>
                                                     <DataGridTemplateColumn Width="Auto"
                                                                         HeaderStyle="{StaticResource CustomLeftAlignedDataGridHeaderStyle}">

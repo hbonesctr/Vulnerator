@@ -21,7 +21,7 @@ jobs:
     outputs:
       version: ${{ steps.stamp.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Verify NIST / CCI reference data
         run: python tools/rev5/verify_reference_data.py .
@@ -30,10 +30,10 @@ jobs:
         run: python tools/tests/verify_sql.py .
 
       - name: Set up MSBuild
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
 
       - name: Set up NuGet
-        uses: NuGet/setup-nuget@v2
+        uses: NuGet/setup-nuget@d105a947828025cd7a980103c35ba2bfae586d0f # v2
 
       - name: Restore NuGet packages
         run: nuget restore Vulnerator_v6.sln
@@ -164,7 +164,7 @@ jobs:
 
       - name: Upload sample eMASS exports (synthetic data)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sample-eMASS-exports-${{ github.sha }}
           path: sample-exports/
@@ -188,7 +188,7 @@ jobs:
         run: Copy-Item tools/tests/Test-RealData.ps1 bin/Release/
 
       - name: Upload build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Vulnerator-${{ github.ref_name == 'master' && 'master' || 'branch' }}-${{ github.sha }}
           path: bin/Release/
@@ -201,7 +201,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = '${{ github.ref_name }}' -replace '^release/', ''
+          $tag = $env:GITHUB_REF_NAME -replace '^release/', ''
           $zip = "Vulnerator-$tag.zip"
           Get-ChildItem bin/Release -Recurse -Include '*.pdb' | Remove-Item
           Compress-Archive -Path bin/Release/* -DestinationPath $zip
@@ -216,13 +216,13 @@ jobs:
           $notes = if (Test-Path $notesFile) { Get-Content $notesFile -Raw } else { "Vulnerator $tag" }
           $allow = "`n`n**For application control (allow by hash):** ``Vulnerator.exe`` ``$exeHash``. Vulnerator ships no native DLLs (SQLite comes from Windows); every file's hash is in ``$hashFile``."
           Set-Content notes.md ($notes.TrimEnd() + "`n`n**SHA-256** ``$zip``: ``$hash``" + $allow) -Encoding utf8
-          $arguments = @('release', 'create', $tag, $zip, "$zip.sha256", $hashFile, '--title', "Vulnerator 2.0 ($tag)", '--notes-file', 'notes.md', '--target', '${{ github.sha }}')
+          $arguments = @('release', 'create', $tag, $zip, "$zip.sha256", $hashFile, '--title', "Vulnerator 2.0 ($tag)", '--notes-file', 'notes.md', '--target', $env:GITHUB_SHA)
           if ($tag -match '-') { $arguments += '--prerelease' }
           $output = & gh @arguments 2>&1 | Out-String
           Write-Host $output
           if ($LASTEXITCODE -ne 0) { Write-Host ('::error::release publish failed: ' + ($output -replace "`r?`n", ' ')); exit 1 }
           Write-Host "::notice::Published $tag ($hash)"
-          if ('${{ github.ref }}' -like 'refs/heads/release/*') { git push origin --delete '${{ github.ref_name }}' }
+          if ($env:GITHUB_REF -like 'refs/heads/release/*') { git push origin --delete $env:GITHUB_REF_NAME }
 
   # Security scan of what the build job produced: SBOM of the shipped program (Syft), dependency vulnerabilities
   # with CVSS, EPSS and CISA KEV (Grype), static analysis of the source (Semgrep), then the Developer, Analyst and
@@ -249,13 +249,13 @@ jobs:
       SRC: .
     steps:
       # By commit, not branch name: the build job deletes release/v* branches after publishing.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
 
       - name: Download the build
         if: env.RELEASE_TAG == ''
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: Vulnerator-*-${{ github.sha }}
           path: scan-target
@@ -263,7 +263,7 @@ jobs:
 
       - name: Source of the published release
         if: env.RELEASE_TAG != ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ inputs.release_tag }}
           path: release-src
@@ -279,7 +279,7 @@ jobs:
           echo "VERSION=${RELEASE_TAG#v}" >> "$GITHUB_ENV"
           echo "SRC=release-src" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
 
@@ -339,7 +339,7 @@ jobs:
       - name: Semgrep results to the Security tab
         if: env.RELEASE_TAG == '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           sarif_file: scanner-payload/reports/semgrep.sarif
           category: semgrep
@@ -357,7 +357,7 @@ jobs:
           echo "SCAN_PKG=$pkg" >> "$GITHUB_ENV"
 
       - name: Upload the scan
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: security-scan-${{ github.sha }}
           path: |

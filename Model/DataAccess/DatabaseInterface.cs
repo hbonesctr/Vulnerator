@@ -455,7 +455,7 @@ namespace Vulnerator.Model.DataAccess
 
                     foreach (string index in indices)
                     {
-                        sqliteCommand.CommandText = $"DROP INDEX IF EXISTS {index};";
+                        sqliteCommand.CommandText = "DROP INDEX IF EXISTS \"" + index.Replace("\"", "\"\"") + "\";";
                         sqliteCommand.ExecuteNonQuery();
                     }
                 }
@@ -1522,10 +1522,18 @@ namespace Vulnerator.Model.DataAccess
             }
         }
 
+        // A column name cannot be a parameter, so only these names are put into the statement.
+        private static readonly string[] UseGlobalValueColumns =
+        {
+            "UseGlobalFindingTypeValue", "UseGlobalGroupValue", "UseGlobalRmfOverrideValue", "UseGlobalSeverityValue", "UseGlobalStatusValue"
+        };
+
         public void UpdateReportUseGlobalValueUserSettings(SQLiteCommand sqliteCommand, string columnName)
         {
             try
             {
+                if (Array.IndexOf(UseGlobalValueColumns, columnName) < 0)
+                { throw new ArgumentException($"'{columnName}' is not a report setting.", nameof(columnName)); }
                 sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Update.ReportUseGlobalValueUserSettings.dml", assembly);
                 sqliteCommand.CommandText = sqliteCommand.CommandText.Replace("[COLUMN_NAME]", columnName);
                 sqliteCommand.ExecuteNonQuery();

@@ -204,19 +204,19 @@ ORDER BY VS.SourceName, H.DisplayedHostName, V.VulnerabilityGroupIdentifier, V.U
             try
             {
                 List<string> conditions = new List<string>();
-                string findingTypes = Filter(displayedReportName, (f, c, n) => f.FindingType(c, n));
-                if (!string.IsNullOrWhiteSpace(findingTypes)) conditions.Add(findingTypes.Trim());
-                string groups = Filter(displayedReportName, (f, c, n) => f.Group(c, n));
-                if (!string.IsNullOrWhiteSpace(groups))
-                { conditions.Add("EXISTS (SELECT 1 FROM HardwareGroups HG WHERE HG.Hardware_ID = UF.Hardware_ID AND " + groups.Trim() + ")"); }
-                string severities = Filter(displayedReportName, (f, c, n) => f.Severity(c, n));
-                if (!string.IsNullOrWhiteSpace(severities)) conditions.Add("(V.PrimaryRawRiskIndicator " + severities + ")");
-                string statuses = Filter(displayedReportName, (f, c, n) => f.Status(c, n));
-                if (!string.IsNullOrWhiteSpace(statuses)) conditions.Add("(UF.Status " + statuses + " OR MOC.MitigatedStatus " + statuses + ")");
-
                 List<ReportFinding> findings;
                 using (SQLiteCommand command = DatabaseBuilder.sqliteConnection.CreateCommand())
                 {
+                    string findingTypes = Filter(command, displayedReportName, (f, c, n) => f.FindingType(c, n));
+                    if (!string.IsNullOrWhiteSpace(findingTypes)) conditions.Add(findingTypes.Trim());
+                    string groups = Filter(command, displayedReportName, (f, c, n) => f.Group(c, n));
+                    if (!string.IsNullOrWhiteSpace(groups))
+                    { conditions.Add("EXISTS (SELECT 1 FROM HardwareGroups HG WHERE HG.Hardware_ID = UF.Hardware_ID AND " + groups.Trim() + ")"); }
+                    string severities = Filter(command, displayedReportName, (f, c, n) => f.Severity(c, n));
+                    if (!string.IsNullOrWhiteSpace(severities)) conditions.Add("(V.PrimaryRawRiskIndicator " + severities + ")");
+                    string statuses = Filter(command, displayedReportName, (f, c, n) => f.Status(c, n));
+                    if (!string.IsNullOrWhiteSpace(statuses)) conditions.Add("(UF.Status " + statuses + " OR MOC.MitigatedStatus " + statuses + ")");
+
                     if (onlyFindingTypes != null && onlyFindingTypes.Length > 0)
                     {
                         List<string> names = new List<string>();
@@ -301,12 +301,15 @@ ORDER BY VS.SourceName, H.DisplayedHostName, V.VulnerabilityGroupIdentifier, V.U
         }
 
         // Each filter on its own command: FilterTextCreator adds a @DisplayedReportName parameter on every call.
-        private static string Filter(string reportName, Func<FilterTextCreator, SQLiteCommand, string, string> filter)
+        // The filter's values are copied to the command that runs the report query.
+        private static string Filter(SQLiteCommand target, string reportName, Func<FilterTextCreator, SQLiteCommand, string, string> filter)
         {
             using (SQLiteCommand command = DatabaseBuilder.sqliteConnection.CreateCommand())
             {
                 command.Parameters.Add(new SQLiteParameter("UserName", DatabaseBuilder.CurrentUser()));
-                return filter(new FilterTextCreator(), command, reportName);
+                string text = filter(new FilterTextCreator(), command, reportName);
+                FilterTextCreator.CopyParameters(command, target);
+                return text;
             }
         }
 

@@ -81,19 +81,14 @@ ORDER BY PPS.Port, PPS.Protocol, PPS.DiscoveredServiceName, HostName";
             { DatabaseBuilder.sqliteConnection.Open(); }
             try
             {
-                string groups;
-                using (SQLiteCommand filterCommand = DatabaseBuilder.sqliteConnection.CreateCommand())
-                {
-                    filterCommand.Parameters.Add(new SQLiteParameter("UserName", DatabaseBuilder.CurrentUser()));
-                    groups = new FilterTextCreator().Group(filterCommand, ReportName);
-                }
-                string groupCondition = string.IsNullOrWhiteSpace(groups)
-                    ? string.Empty
-                    : "AND EXISTS (SELECT 1 FROM HardwareGroups HG WHERE HG.Hardware_ID = H.Hardware_ID AND " + groups.Trim() + ")";
-
                 List<Entry> entries = new List<Entry>();
                 using (SQLiteCommand command = DatabaseBuilder.sqliteConnection.CreateCommand())
                 {
+                    command.Parameters.Add(new SQLiteParameter("UserName", DatabaseBuilder.CurrentUser()));
+                    string groups = new FilterTextCreator().Group(command, ReportName);
+                    string groupCondition = string.IsNullOrWhiteSpace(groups)
+                        ? string.Empty
+                        : "AND EXISTS (SELECT 1 FROM HardwareGroups HG WHERE HG.Hardware_ID = H.Hardware_ID AND " + groups.Trim() + ")";
                     command.CommandText = Query.Replace("/*GROUPS*/", groupCondition);
                     using (SQLiteDataReader reader = command.ExecuteReader())
                     {
