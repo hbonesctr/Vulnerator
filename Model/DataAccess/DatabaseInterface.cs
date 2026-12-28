@@ -449,7 +449,8 @@ namespace Vulnerator.Model.DataAccess
                         {
                             if (sqliteDataReader["name"].ToString().Contains("autoindex"))
                             { continue; }
-                            indices.Add(sqliteDataReader["name"].ToString());
+                            // Quoted: the name comes from the database and goes into the DROP INDEX statement.
+                            indices.Add("\"" + sqliteDataReader["name"].ToString().Replace("\"", "\"\"") + "\"");
                         }
                     }
 
@@ -1522,10 +1523,18 @@ namespace Vulnerator.Model.DataAccess
             }
         }
 
+        // A column name cannot be a parameter, so only these names are put into the statement.
+        private static readonly string[] UseGlobalValueColumns =
+        {
+            "UseGlobalFindingTypeValue", "UseGlobalGroupValue", "UseGlobalRmfOverrideValue", "UseGlobalSeverityValue", "UseGlobalStatusValue"
+        };
+
         public void UpdateReportUseGlobalValueUserSettings(SQLiteCommand sqliteCommand, string columnName)
         {
             try
             {
+                if (Array.IndexOf(UseGlobalValueColumns, columnName) < 0)
+                { throw new ArgumentException($"'{columnName}' is not a report setting.", nameof(columnName)); }
                 sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Update.ReportUseGlobalValueUserSettings.dml", assembly);
                 sqliteCommand.CommandText = sqliteCommand.CommandText.Replace("[COLUMN_NAME]", columnName);
                 sqliteCommand.ExecuteNonQuery();
