@@ -8,7 +8,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Vulnerator.Model.Entity
 {
     [Table("Software")]
-    public class Software : INotifyPropertyChanged
+    public class Software : INotifyPropertyChanged, ITickable
     {
         public event PropertyChangedEventHandler PropertyChanged;
 

@@ -12,6 +12,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Vulnerator.View.ViewHelper;
+using Entity = Vulnerator.Model.Entity;
+using ViewModels = Vulnerator.ViewModel.ConfigurationManagement.Tabs;
 
 namespace Vulnerator.View.UI.ConfigurationManagement.Tabs
 {
@@ -29,10 +32,9 @@ namespace Vulnerator.View.UI.ConfigurationManagement.Tabs
         public Hardware()
         {
             InitializeComponent();
+            SetUpFilter();
+            SetUpBulkProcess();
             ApplyColumnChoice(Vulnerator.Properties.Settings.Default.HardwareGridColumns);
-            // The list is replaced after every edit or import; keep the search applied to the new list.
-            System.ComponentModel.DependencyPropertyDescriptor.FromProperty(ItemsControl.ItemsSourceProperty, typeof(DataGrid))
-                .AddValueChanged(hardwareGrid, (sender, e) => ApplySearch());
         }
 
         private void HardwareSearchBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -52,16 +54,12 @@ namespace Vulnerator.View.UI.ConfigurationManagement.Tabs
             { profileExpander.IsExpanded = true; }
         }
 
-        /// <summary>Shows only the hardware matching the search box (all of it when the box is empty).</summary>
+        /// <summary>Shows only the hardware matching the search box (all of it when the box is empty) and the Filter panel.</summary>
         private void ApplySearch()
         {
-            if (hardwareGrid.ItemsSource == null) return;
-            System.ComponentModel.ICollectionView view = CollectionViewSource.GetDefaultView(hardwareGrid.ItemsSource);
-            if (view == null) return;
             string text = (hardwareSearchBox.Text ?? string.Empty).Trim();
-            // The list cannot be filtered while a row is being edited (an exception otherwise): finish the edit first.
-            hardwareGrid.CommitEdit(DataGridEditingUnit.Row, true);
-            view.Filter = text.Length == 0 ? null : (Predicate<object>)(item => Matches(item as Vulnerator.Model.Entity.Hardware, text));
+            filterPanel.Also = text.Length == 0 ? null : (Predicate<object>)(item => Matches(item as Entity.Hardware, text));
+            filterPanel.Apply();
         }
 
         /// <summary>
@@ -141,5 +139,42 @@ namespace Vulnerator.View.UI.ConfigurationManagement.Tabs
             menu.Items.Add(reset);
             menu.IsOpen = true;
         }
+
+        private void SetUpFilter()
+        {
+            filterPanel.AddChoices<Entity.Hardware>("Group", h => h.Groups.Select(g => g.GroupName));
+            filterPanel.AddChoice<Entity.Hardware>("Operating System", h => h.OperatingSystem);
+            filterPanel.AddChoice<Entity.Hardware>("Scanned By", ScannedBy);
+            filterPanel.AddChoice<Entity.Hardware>("Lifecycle Status", h => h.LifecycleStatusName);
+            filterPanel.AddChoice<Entity.Hardware>("Role", h => h.Role);
+            filterPanel.AddChoice<Entity.Hardware>("Manufacturer", h => h.Manufacturer);
+            filterPanel.AddChoice<Entity.Hardware>("Model", h => h.ModelNumber);
+            filterPanel.AddChoice<Entity.Hardware>("Virtual Server", h => ListFilterPanel.YesNo(h.IsVirtualServer));
+            filterPanel.Attach(hardwareGrid);
+        }
+
+        private static string ScannedBy(Entity.Hardware hardware)
+        {
+            if (hardware.LastAcasScan.HasValue) return hardware.LastChecklistScan.HasValue ? "ACAS and checklist / SCAP" : "ACAS only";
+            return hardware.LastChecklistScan.HasValue ? "Checklist / SCAP only" : "Nothing yet";
+        }
+
+        private void SetUpBulkProcess()
+        {
+            bulkPanel.AddChoice("AddGroup", "Add to Group", GroupOptions);
+            bulkPanel.AddChoice("RemoveGroup", "Remove from Group", GroupOptions);
+            bulkPanel.AddChoice("Lifecycle", "Lifecycle Status", () =>
+                (DataContext as ViewModels.Hardware)?.LifecycleStatuses?.Select(s => new BulkProcessPanel.Option(s.Lifecycle_Status, s.LifecycleStatus_ID)));
+            bulkPanel.AddText("Role", "Role", 25);
+            bulkPanel.AddText("Manufacturer", "Manufacturer", 25);
+            bulkPanel.AddText("Model", "Model Number", 50);
+            bulkPanel.AddYesNo("IsVirtual", "Is Virtual Server");
+            bulkPanel.AddYesNo("IsIa", "Is IA Enabled");
+            bulkPanel.Attach(hardwareGrid, filterPanel, "device(s)", row => ((Entity.Hardware)row).DisplayedHostName, (rows, values) =>
+                (DataContext as ViewModels.Hardware)?.BulkUpdate(rows.Cast<Entity.Hardware>().ToList(), values));
+        }
+
+        private IEnumerable<BulkProcessPanel.Option> GroupOptions()
+        { return (DataContext as ViewModels.Hardware)?.Groups?.Select(g => new BulkProcessPanel.Option(g.GroupName, g.Group_ID)); }
     }
 }
