@@ -108,6 +108,11 @@ jobs:
         # 64-bit Windows PowerShell, like the x64 build, so the follow-up probe can load the program.
         run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-Launch.ps1 -BinDir bin\Release'
 
+      - name: Test that settings are imported once after an upgrade
+        shell: cmd
+        timeout-minutes: 5
+        run: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\tests\Test-SettingsUpgrade.ps1 -BinDir bin\Release'
+
       - name: Turn strong-name bypass off, as DoD .NET hardening does
         shell: powershell
         # AllowStrongNameBypass = 0 (.NET Framework STIG): signed assemblies are validated on every load.

@@ -809,54 +809,6 @@ namespace Vulnerator.ViewModel
             }
         }
 
-        public RelayCommand ExecuteExportCommand => new RelayCommand(ExecuteExport);
-
-        private void ExecuteExport()
-        {
-            try
-            {
-                backgroundWorker = new BackgroundWorker();
-                backgroundWorker.DoWork += ExecuteExportBackgroundWorker_DoWork;
-                backgroundWorker.RunWorkerAsync();
-                backgroundWorker.Dispose();
-            }
-            catch (Exception exception)
-            {
-                string error = "Unable to execute report export.";
-                LogWriter.LogErrorWithDebug(error, exception);
-            }
-        }
-
-        private void ExecuteExportBackgroundWorker_DoWork(object sender, DoWorkEventArgs e)
-        {
-            try
-            {
-                GuiFeedback guiFeedback = new GuiFeedback();
-                guiFeedback.SetFields("Generating requested reports", "Visible", false);
-                Messenger.Default.Send(guiFeedback);
-                if (Properties.Settings.Default.ReportPoamRar)
-                {
-                    if ((bool)GetExcelReportName())
-                    {
-                        string exportMarking = ExportMarking.Confirm("Excel report");
-                        if (exportMarking != null)
-                        {
-                            OpenXmlReportCreator openXmlReportCreator = new OpenXmlReportCreator();
-                            openXmlReportCreator.CreateExcelReport(saveExcelFile.FileName);
-                            ExportMarking.ApplyToWorkbook(saveExcelFile.FileName, exportMarking);
-                        }
-                    }
-                }
-                guiFeedback.SetFields("Report creation complete", "Collapsed", true);
-                Messenger.Default.Send(guiFeedback);
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError("An error occurred on the ExecuteExport BackgroundWorker.");
-                throw exception;
-            }
-        }
-
         public RelayCommand SetReportRequirementCommand => new RelayCommand(SetReportRequirement);
 
         private void SetReportRequirement()
