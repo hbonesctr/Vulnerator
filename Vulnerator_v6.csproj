@@ -482,7 +482,6 @@
     <Compile Include="Model\BusinessLogic\CklbReader.cs" />
     <Compile Include="Model\BusinessLogic\EmassAssessmentProcedureImporter.cs" />
     <Compile Include="Model\BusinessLogic\CklReader.cs" />
-    <Compile Include="Model\Object\DiscrepancyItem.cs" />
     <Compile Include="Helper\ExtensionMethods.cs" />
     <Compile Include="Helper\FileNameNoPathConverter.cs" />
     <Compile Include="Model\BusinessLogic\FprReader.cs" />
@@ -491,7 +490,6 @@
     <Compile Include="Model\Object\Issue.cs" />
     <Compile Include="Model\Object\Release.cs" />
     <Compile Include="Model\BusinessLogic\HTMLtoXML.cs" />
-    <Compile Include="Model\BusinessLogic\OpenXmlReportCreator.cs" />
     <Compile Include="ViewModel\ConfigurationManagement\Tabs\Groups.cs" />
     <Compile Include="ViewModel\ConfigurationManagement\Tabs\Hardware.cs" />
     <Compile Include="ViewModel\ConfigurationManagement\Tabs\PortsProtocolsServices.cs" />
