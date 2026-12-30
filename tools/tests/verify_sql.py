@@ -22,9 +22,6 @@ KNOWN_BROKEN = {
     "Select/ReportUseGlobalValueUserSettings.dml": "COLUMN_NAME placeholder replaced at runtime",
     "Update/ReportUseGlobalValueUserSettings.dml": "COLUMN_NAME placeholder replaced at runtime",
     # Upstream hardware/software-management work left unfinished in Nov 2021 (Configuration Management screens).
-    "Insert/HardwareSoftwareMappingWithIds.dml": "unbalanced parentheses (upstream, asset management)",
-    "Insert/SoftwareHardwarePortProtocolServiceMappingWithIds.dml": "unbalanced parentheses (upstream, asset management)",
-    "Insert/BoundaryHardwareSoftwarePortProtocolServiceMappingWithIds.dml": "unbalanced parentheses (upstream, asset management)",
     "Insert/HardwareVulnerabilitySourceMapping.dml": "table Hardware_VulnerabilitySources no longer exists (upstream)",
 }
 
