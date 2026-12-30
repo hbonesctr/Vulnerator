@@ -52,20 +52,6 @@ namespace Vulnerator.Model.DataAccess
             finally
             { DatabaseBuilder.sqliteConnection.Close(); }
         }
-        public void DeleteVulnerabilityToCciMapping(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Delete.VulnerabilityCCI_Mapping.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete the Vulnerability / CCI mapping for UniqueFinding ID '{sqliteCommand.Parameters["UniqueVulnerabilityIdentifier"].Value}' and CCI '{sqliteCommand.Parameters["CCI"].Value}'.");
-                throw exception;
-            }
-        }
-
         public void DeleteRemovedVulnerabilities(SQLiteCommand sqliteCommand)
         {
             try
@@ -218,214 +204,6 @@ namespace Vulnerator.Model.DataAccess
             catch (Exception exception)
             {
                 LogWriter.LogError($"Unable to delete Hardware with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteScapScoresByHardware(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Delete.ScapScoresByHardware.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete SCAP Score(s) with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteUniqueFindingsByHardware(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Delete.UniqueFindingsByHardware.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete Unique Finding(s) with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteSoftwareHardwareMapping(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText =
-                    _ddlReader.ReadDdl(_storedProcedureBase + "Delete.SoftwareHardwareMapping.dml",
-                        assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete Software mapping with a 'Software_ID' value of '{sqliteCommand.Parameters["Software_ID"].Value}' from the Hardware with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteSoftwareHardwareMappingByHardware(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Delete.SoftwareHardwareMappingByHardware.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete Software to Hardware mapping(s) with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteHardwareContactsMappingByHardware(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Delete.HardwareContactMappingByHardware.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete Hardware to Contacts mapping(s) with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteHardwareGroupsMappingByHardware(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Delete.HardwareGroupMappingByHardware.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete Hardware to Groups mapping(s) with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteHardwareLocationMappingByHardware(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Delete.HardwareLocationMappingByHardware.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete Hardware to Location mapping(s) with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteHardwareEnumeratedWindowsGroupsMappingByHardware(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Delete.HardwareEnumeratedWindowsGroupMappingByHardware.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete Hardware to Enumerated Windows Groups mapping(s) with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteHardwarePortProtocolServiceMapping(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText =
-                    _ddlReader.ReadDdl(_storedProcedureBase + "Delete.HardwarePortProtocolServiceMapping.dml",
-                        assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete Port / Protocol / Service mapping with a 'PortProtocolService_ID' value of '{sqliteCommand.Parameters["PortProtocolService_ID"].Value}' from the Hardware with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteHardwarePortsProtocolsServicesMappingByHardware(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Delete.HardwarePortProtocolServiceMappingByHardware.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete Hardware to Port / Protocol / Service mapping(s) with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteHardwareIpAddressMapping(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText =
-                    _ddlReader.ReadDdl(_storedProcedureBase + "Delete.HardwareIpAddressMapping.dml",
-                        assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete IP Address mapping with an 'IP_Address_ID' value of '{sqliteCommand.Parameters["IP_Address_ID"].Value}' from the Hardware with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteHardwareIpAddressMappingByHardware(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText =
-                    _ddlReader.ReadDdl(_storedProcedureBase + "Delete.HardwareIpAddressMappingByHardware.dml",
-                        assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete Hardware to IP Address mapping(s) with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteHardwareMacAddressMapping(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText =
-                    _ddlReader.ReadDdl(_storedProcedureBase + "Delete.HardwareMacAddressMapping.dml",
-                        assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete MAC Address mapping with an 'MAC_Address_ID' value of '{sqliteCommand.Parameters["MAC_Address_ID"].Value}' from the Hardware with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void DeleteHardwareMacAddressMappingByHardware(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText =
-                    _ddlReader.ReadDdl(_storedProcedureBase + "Delete.HardwareMacAddressMappingByHardware.dml",
-                        assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to delete Hardware to MAC Address mapping(s) with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
                 throw exception;
             }
         }
@@ -598,20 +376,6 @@ namespace Vulnerator.Model.DataAccess
             }
         }
 
-        public void InsertEmptyMitigationOrCondition(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Insert.EmptyMitigationOrCondition.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError("Unable to insert a new empty mitigation.");
-                throw exception;
-            }
-        }
-
         public void InsertMitigationOrCondition(SQLiteCommand sqliteCommand)
         {
             try
@@ -622,20 +386,6 @@ namespace Vulnerator.Model.DataAccess
             catch (Exception exception)
             {
                 LogWriter.LogError("Unable to insert the new mitigation.");
-                throw exception;
-            }
-        }
-
-        public void InsertMitigationOrConditionMitigatedStatus(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Insert.MitigationOrConditionMitigatedStatus.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError("Unable to insert the new mitigation mitigated status.");
                 throw exception;
             }
         }
@@ -856,23 +606,6 @@ namespace Vulnerator.Model.DataAccess
             }
         }
 
-        public void MapHardwareToSoftwareById(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.Parameters.Add(new SQLiteParameter("ReportInAccreditation", "False"));
-                sqliteCommand.Parameters.Add(new SQLiteParameter("ApprovedForBaseline", "False"));
-                sqliteCommand.Parameters.Add(new SQLiteParameter("BaselineApprover", DBNull.Value));
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Insert.HardwareSoftwareMappingWithIds.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to map software '{sqliteCommand.Parameters["DiscoveredSoftwareName"].Value}' to hardware '{sqliteCommand.Parameters["DiscoveredHostName"].Value}'.");
-                throw exception;
-            }
-        }
-
         public void MapHardwareToVulnerabilitySource(SQLiteCommand sqliteCommand)
         {
             try
@@ -883,36 +616,6 @@ namespace Vulnerator.Model.DataAccess
             catch (Exception exception)
             {
                 LogWriter.LogError($"Unable to map hardware '{sqliteCommand.Parameters["DiscoveredHostName"].Value}' to source '{sqliteCommand.Parameters["SourceName"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void MapSoftwareToHardwarePortProtocolService(SQLiteCommand sqliteCommand)
-        {
-
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Insert.SoftwareHardwarePortProtocolServiceMappingWithIds.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to map Software with ID value '{sqliteCommand.Parameters["Software_ID"].Value}' to HardwarePortProtocolService with ID value '{sqliteCommand.Parameters["HardwarePortProtocolService_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void MapBoundaryToHardwareSoftwarePortProtocolService(SQLiteCommand sqliteCommand)
-        {
-
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Insert.BoundaryHardwareSoftwarePortProtocolServiceMappingWithIds.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to map Boundary with ID value '{sqliteCommand.Parameters["Boundary_ID"].Value}' to HardwarePortProtocolService with ID value '{sqliteCommand.Parameters["HardwareSoftwarePortProtocolService_ID"].Value}'.");
                 throw exception;
             }
         }
@@ -951,26 +654,6 @@ namespace Vulnerator.Model.DataAccess
             {
                 sqliteCommand.CommandText = "SELECT last_insert_rowid();";
                 return int.Parse(sqliteCommand.ExecuteScalar().ToString());
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError("Unable to select the last inserted row ID.");
-                throw exception;
-            }
-        }
-
-        public int? SelectUniqueFindingMitigationOrConditionId(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Select.UniqueFindingMitigationOrConditionId.dml", assembly);
-                object scalarResult = sqliteCommand.ExecuteScalar();
-                if (string.IsNullOrWhiteSpace(scalarResult.ToString()))
-                {
-                    return null;
-
-                }
-                return int.Parse(scalarResult.ToString());
             }
             catch (Exception exception)
             {
@@ -1150,20 +833,6 @@ namespace Vulnerator.Model.DataAccess
             }
         }
 
-        public void UpdateMitigationOrConditionMitigatedStatus(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Update.MitigationOrConditionMitigatedStatus.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to update MitigationOrCondition associated with ID '{sqliteCommand.Parameters["MitigationOrCondition_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
         public void UpdateUniqueFinding(SQLiteCommand sqliteCommand)
         {
             try
@@ -1188,34 +857,6 @@ namespace Vulnerator.Model.DataAccess
             catch (Exception exception)
             {
                 LogWriter.LogError($"Unable to update the Hardware with a 'Hardware_ID' value of '{sqliteCommand.Parameters["Hardware_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void UpdateUniqueFindingMitigationOrCondition(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Update.UniqueFindingMitigationOrCondition.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to update MitigationOrCondition associated with ID '{sqliteCommand.Parameters["MitigationOrCondition_ID"].Value}' for the UniqueFinding with ID '{sqliteCommand.Parameters["UniqueFinding_ID"].Value}'.");
-                throw exception;
-            }
-        }
-
-        public void UpdateVulnerability(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-                sqliteCommand.CommandText = _ddlReader.ReadDdl(_storedProcedureBase + "Update.Vulnerability.dml", assembly);
-                sqliteCommand.ExecuteNonQuery();
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError($"Unable to insert vulnerability '{sqliteCommand.Parameters["UniqueVulnerabilityIdentifier"].Value}'.");
                 throw exception;
             }
         }
@@ -1292,19 +933,6 @@ namespace Vulnerator.Model.DataAccess
             catch (Exception exception)
             {
                 LogWriter.LogError("");
-                throw exception;
-            }
-        }
-
-        private void MapVulnerabilityToIAControl(SQLiteCommand sqliteCommand)
-        {
-            try
-            {
-
-            }
-            catch (Exception exception)
-            {
-                LogWriter.LogError("Unable to vulnerability to IA Control.");
                 throw exception;
             }
         }

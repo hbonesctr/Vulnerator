@@ -1,6 +1,0 @@
-﻿DELETE FROM
-    SoftwareHardware
-WHERE
-    Hardware_ID = @Hardware_ID
-AND
-    Software_ID = @Software_ID;

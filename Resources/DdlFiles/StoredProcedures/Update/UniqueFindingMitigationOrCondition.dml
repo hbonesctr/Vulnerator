@@ -1,6 +1,0 @@
-﻿UPDATE
-    UniqueFindings
-SET
-    MitigationOrCondition_ID = @MitigationOrCondition_ID
-WHERE
-    InstanceIdentifier = @InstanceIdentifier;

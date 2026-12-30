@@ -89,9 +89,6 @@
     <GenerateManifests>true</GenerateManifests>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="ColorCode, Version=1.0.3.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>packages\ColorCode.Portable.1.0.3\lib\portable45-net45+win8+wp8+wpa81\ColorCode.dll</HintPath>
-    </Reference>
     <Reference Include="CommonServiceLocator, Version=2.0.5.0, Culture=neutral, PublicKeyToken=489b6accfaf20ef0, processorArchitecture=MSIL">
       <HintPath>packages\CommonServiceLocator.2.0.5\lib\net47\CommonServiceLocator.dll</HintPath>
     </Reference>
@@ -145,12 +142,6 @@
     </Reference>
     <Reference Include="Markdig, Version=0.18.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>packages\Markdig.0.18.0\lib\net40\Markdig.dll</HintPath>
-    </Reference>
-    <Reference Include="Markdig.SemanticUi, Version=0.1.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>packages\Markdig.SemanticUi.0.1.0\lib\net45\Markdig.SemanticUi.dll</HintPath>
-    </Reference>
-    <Reference Include="Markdig.SyntaxHighlighting, Version=1.1.7.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>packages\Markdig.SyntaxHighlighting.1.1.7\lib\portable45-net45+win8+wp8+wpa81\Markdig.SyntaxHighlighting.dll</HintPath>
     </Reference>
     <Reference Include="Markdig.Wpf, Version=0.3.1.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>packages\Markdig.Wpf.0.3.1\lib\net452\Markdig.Wpf.dll</HintPath>
@@ -290,12 +281,6 @@
     </Reference>
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Extensions" />
-    <Reference Include="System.Windows.Controls.Input.Toolkit, Version=3.5.40128.1, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>packages\WPFToolkit.3.5.50211.1\lib\System.Windows.Controls.Input.Toolkit.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Windows.Controls.Layout.Toolkit, Version=3.5.40128.1, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>packages\WPFToolkit.3.5.50211.1\lib\System.Windows.Controls.Layout.Toolkit.dll</HintPath>
-    </Reference>
     <Reference Include="System.Windows.Controls.Ribbon" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Windows.Interactivity, Version=4.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
@@ -328,9 +313,6 @@
     </Reference>
     <Reference Include="PresentationFramework">
       <Private>False</Private>
-    </Reference>
-    <Reference Include="WPFToolkit, Version=3.5.40128.1, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>packages\WPFToolkit.3.5.50211.1\lib\WPFToolkit.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>
@@ -480,7 +462,6 @@
     <Compile Include="Model\Entity\Waiver.cs" />
     <Compile Include="Model\Entity\WindowsDomainUserSetting.cs" />
     <Compile Include="Model\Entity\WindowsLocalUserSetting.cs" />
-    <Compile Include="Model\Object\AssetOverviewLineItem.cs" />
     <Compile Include="Model\Object\Cci.cs" />
     <Compile Include="Model\Object\File.cs" />
     <Compile Include="Model\Object\FortifySeverity.cs" />
@@ -599,9 +580,6 @@
     <Compile Include="Model\BusinessLogic\XccdfReader.cs" />
     <Compile Include="Model\BusinessLogic\XmlWasspReader.cs" />
     <Compile Include="View\ViewHelper\AutoRefreshCollectionViewSource.cs" />
-    <Compile Include="View\UI\CloseReportWorkbook.xaml.cs">
-      <DependentUpon>CloseReportWorkbook.xaml</DependentUpon>
-    </Compile>
     <Compile Include="View\Validation\EmailValidationRule.cs" />
     <Compile Include="View\UI\NoEmailApplication.xaml.cs">
       <DependentUpon>NoEmailApplication.xaml</DependentUpon>
@@ -718,10 +696,6 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="View\UI\CloseReportWorkbook.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="View\UI\ConfigurationManagement\TabControl.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -830,9 +804,6 @@
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\RequiredReportUserStatuses.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\RequiredStatuses.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\ReportStatusIsSelected.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\MitigationOrConditionMitigatedStatus.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\UniqueFindingMitigationOrConditionId.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\MitigationOrConditionMitigatedStatus.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\GroupIds.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\FindingTypeIds.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\RequiredReportIds.dml" />
@@ -857,29 +828,9 @@
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\VulnerabilityVersionAndReleaseAndUniqueFindingId.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\UniqueFindingStatusById.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\VulnerabilityVersionAndReleaseAndUniqueFindingIdByInstanceIdentifier.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\HardwareIpAddressMappingByHardware.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\HardwareMacAddressMappingByHardware.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\HardwarePortProtocolServiceMappingByHardware.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\SoftwareHardwareMappingByHardware.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\HardwareContactMappingByHardware.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\HardwareGroupMappingByHardware.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\HardwareLocationMappingByHardware.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\HardwareEnumeratedWindowsGroupMappingByHardware.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\Hardware.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\UniqueFindingsByHardware.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\ScapScoresByHardware.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\Hardware.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\HardwareSoftwareMappingWithIds.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\HardwareIpAddressMapping.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\HardwareMacAddressMapping.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\SoftwareHardwareMapping.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\HardwarePortProtocolServiceMapping.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\SoftwareHardwarePortProtocolServiceMappingWithIds.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\BoundaryHardwareSoftwarePortProtocolServiceMappingWithIds.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\Software.dml" />
-    <Resource Include="Vulnerator_Logo_Large_Color_SquareBackground_20190805.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Resource>
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\AdditionalTestConsiderations.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\AuthorizationConditions.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\AuthorizationToConnectOrInterim_ATC_PendingItems.ddl" />
@@ -893,7 +844,6 @@
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\Connectivity.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\Contacts.ddl" />
     <EmbeddedResource Include="Resources\DdlFiles\Tables\Create\ContactsCertifications.ddl" />
-    <EmbeddedResource Include="Resources\DiacapToRmf.xml" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -933,9 +883,7 @@
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\GroupMitigationOrConditionVulnerabilityMappingByMitigationOrCondition.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\UniqueFinding.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\Vulnerability.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Delete\VulnerabilityCCI_Mapping.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\MitigationOrCondition.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\EmptyMitigationOrCondition.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\PortProtocolService.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\PortProtocolServiceEvidence.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\ScapScore.dml" />
@@ -980,8 +928,6 @@
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\RequiredReportIsSelected.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Insert\HardwareSoftwareMapping.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Select\StigDiscrepanciesVulnerabilities.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\UniqueFindingMitigationOrCondition.dml" />
-    <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\Vulnerability.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\VulnerabilityDates.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\VulnerabilitySource.dml" />
     <EmbeddedResource Include="Resources\DdlFiles\StoredProcedures\Update\AcasVulnerabilitySource.dml" />

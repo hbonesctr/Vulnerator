@@ -1,4 +1,0 @@
-﻿DELETE FROM
-    SoftwareHardware
-WHERE
-    Hardware_ID = @Hardware_ID;
